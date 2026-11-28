@@ -1,0 +1,52 @@
+Simulated pass rate per level (400 runs each, average-player model, see tools/build-levels.js)
+
+L 1 2x2 3 clear         t=- m=-  pass 100%
+L 2 2x4 4 clear         t=- m=-  pass 99%
+L 3 3x3 5 matches    25 t=180 m=-  pass 100%
+L 4 3x4 5 score     200 t=- m=12  pass 93%
+L 5 4x4 6 clear         t=- m=-  pass 99%
+L 6 4x4 6 matches    10 t=- m=-  pass 100%
+L 7 4x4 7 score     220 t=- m=15  pass 87%
+L 8 4x4 7 matches    20 t=90 m=-  pass 89%
+L 9 4x5 8 clear         t=- m=-  pass 99%
+L10 4x5 8 score     350 t=120 m=-  pass 81%
+L11 5x5 9 matches    12 t=- m=-  pass 100%
+L12 5x5 9 score     240 t=- m=18  pass 81%
+L13 4x6 10 clear         t=- m=-  pass 97%
+L14 5x5 10 matches    15 t=- m=-  pass 100%
+L15 5x5 10 score     260 t=120 m=-  pass 77%
+L16 5x5 10 matches    14 t=90 m=-  pass 84%
+L17 5x6 10 clear         t=- m=-  pass 98%
+L18 5x5 10 score     270 t=- m=20  pass 77%
+L19 5x5 10 matches    12 t=75 m=-  pass 80%
+L20 5x6 10 score     230 t=120 m=-  pass 72%
+L21 6x6 10 clear         t=- m=-  pass 98%
+L22 5x6 10 matches    20 t=- m=-  pass 100%
+L23 5x6 10 score     230 t=120 m=-  pass 72%
+L24 6x6 10 matches    13 t=90 m=-  pass 74%
+L25 6x6 10 score     290 t=- m=22  pass 68%
+L26 6x6 10 clear         t=50 m=-  pass 96%
+L27 6x6 10 matches    12 t=75 m=-  pass 65%
+L28 6x6 10 score     230 t=120 m=-  pass 65%
+L29 6x6 10 matches    10 t=60 m=-  pass 66%
+L30 6x6 10 score     270 t=150 m=-  pass 69%
+L31 5x5 11 matches    12 t=- m=-  pass 100%
+L32 5x5 11 score     260 t=- m=18  pass 65%
+L33 6x6 11 clear         t=- m=-  pass 98%
+L34 5x6 12 matches    15 t=- m=-  pass 100%
+L35 5x6 12 score     300 t=120 m=-  pass 64%
+L36 6x6 12 clear         t=50 m=-  pass 96%
+L37 6x6 12 matches    14 t=75 m=-  pass 66%
+L38 6x6 13 score     340 t=- m=22  pass 62%
+L39 6x6 13 matches    16 t=75 m=-  pass 61%
+L40 6x7 13 score     420 t=150 m=-  pass 57%
+L41 6x7 14 clear         t=- m=-  pass 93%
+L42 6x7 14 matches    22 t=- m=-  pass 100%
+L43 6x7 14 score     470 t=120 m=-  pass 55%
+L44 7x7 15 matches    20 t=- m=-  pass 100%
+L45 7x7 15 score     700 t=150 m=-  pass 57%
+L46 8x6 12 clear         t=70 m=-  pass 96%
+L47 7x7 10 matches    12 t=75 m=-  pass 58%
+L48 7x7 10 score     340 t=- m=25  pass 49%
+L49 7x7 13 matches    16 t=75 m=-  pass 53%
+L50 7x7 10 score     320 t=180 m=-  pass 46%

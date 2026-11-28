@@ -1,0 +1,6 @@
+.DS_Store
+ios/Sum10.xcodeproj/
+ios/build/
+DerivedData/
+xcuserdata/
+node_modules/
