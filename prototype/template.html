@@ -1,0 +1,463 @@
+<title>Sum10 Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered phone-width column; screens swap in place (welcome, map, game). */
+:root {
+  --bg: #e9f0ee;
+  --surface: #ffffff;
+  --ink: #15302b;
+  --muted: #5b716c;
+  --line: #d3dfdb;
+  --accent: #2650d9;
+  --accent-ink: #ffffff;
+  --gold: #c98a06;
+  --good: #1d8a52;
+  --bad: #c2362f;
+  --board: #d9e4e0;
+  --tile-s: 70%;
+  --tile-l: 84%;
+  --tile-ink: #17302b;
+  --locked: #cfdad6;
+  --display: "Fredoka", "Avenir Next Rounded", "Nunito", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1a18; --surface: #182724; --ink: #e5efec; --muted: #93a8a3; --line: #2a3d39;
+  --accent: #7d9bff; --accent-ink: #0c1530; --gold: #f2b636; --good: #4fd08d; --bad: #ff7b72;
+  --board: #13211e; --tile-s: 38%; --tile-l: 30%; --tile-ink: #f1f7f5; --locked: #22332f; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0f1a18; --surface: #182724; --ink: #e5efec; --muted: #93a8a3; --line: #2a3d39;
+  --accent: #7d9bff; --accent-ink: #0c1530; --gold: #f2b636; --good: #4fd08d; --bad: #ff7b72;
+  --board: #13211e; --tile-s: 38%; --tile-l: 30%; --tile-ink: #f1f7f5; --locked: #22332f; color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; -webkit-tap-highlight-color: transparent; }
+.app { max-width: 460px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 24px; box-sizing: border-box; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn { border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.small { padding: 7px 12px; border-radius: 10px; font-size: 13px; }
+.label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.num { font-family: var(--display); font-variant-numeric: tabular-nums; }
+.coins { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-weight: 600; font-size: 17px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 6px; }
+.coin { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe08a, var(--gold) 70%); box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); flex: none; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+
+/* Welcome */
+.welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.logo { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; }
+.logo span { height: 64px; border-radius: 16px; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 30px; color: var(--tile-ink); }
+.welcome h1 { font-size: 44px; line-height: 1; }
+.welcome p { color: var(--muted); line-height: 1.5; margin: 0; max-width: 34ch; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field input { font: inherit; font-size: 17px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+.bonus-note { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+
+/* Map */
+.map-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.map-head h2 { font-size: 26px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+.levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.lvl { aspect-ratio: 1; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; position: relative; }
+.lvl b { font-family: var(--display); font-size: 20px; font-weight: 600; }
+.lvl small { font-size: 10px; color: var(--muted); display: flex; gap: 3px; align-items: center; }
+.lvl.done { border-color: var(--good); }
+.lvl.done::after { content: "✓"; position: absolute; top: 3px; right: 6px; font-size: 11px; color: var(--good); font-weight: 700; }
+.lvl.current { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.lvl.current small { color: inherit; opacity: .85; }
+.lvl.milestone b { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.lvl.locked { background: var(--locked); border-color: transparent; color: var(--muted); }
+.map-foot { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Game */
+.goal-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; margin-bottom: 12px; }
+.equation { font-family: var(--display); font-size: 26px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.equation i { width: 24px; height: 24px; border-radius: 7px; border: 2px dashed var(--muted); display: inline-block; }
+.goal-text { color: var(--muted); font-size: 13px; grid-column: 1; }
+.limit { grid-row: 1 / span 2; grid-column: 2; text-align: right; }
+.limit .num { font-size: 26px; font-weight: 600; display: block; }
+.limit.warn .num { color: var(--bad); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-bottom: 10px; }
+.stats .num { font-size: 26px; font-weight: 600; display: block; }
+.progress { height: 8px; border-radius: 99px; background: var(--board); overflow: hidden; margin-bottom: 12px; }
+.progress div { height: 100%; background: var(--good); width: 0; transition: width .3s; }
+.board { position: relative; background: var(--board); border-radius: 20px; padding: 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.board-inner { position: relative; width: 100%; }
+.tile { position: absolute; padding: 4px; box-sizing: border-box; transition: top .32s cubic-bezier(.3,1.3,.6,1), left .2s, opacity .2s, transform .18s; }
+.tile .face { width: 100%; height: 100%; border-radius: 14px; display: grid; place-items: center; font-family: var(--display); font-weight: 600; color: var(--tile-ink); box-shadow: inset 0 -3px 0 rgba(0,0,0,.08); font-size: var(--tile-font, 30px); }
+.tile.sel .face { outline: 3px solid var(--accent); outline-offset: -3px; transform: scale(1.06); }
+.tile.hint .face { animation: pulse .8s ease-in-out infinite; }
+.tile.gone { transform: scale(.2); opacity: 0; }
+.tile.wrong .face { animation: shake .3s; }
+@keyframes pulse { 50% { transform: scale(1.1); box-shadow: 0 0 0 4px var(--gold); } }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.feedback { min-height: 22px; text-align: center; color: var(--muted); margin: 10px 0; font-weight: 500; }
+.feedback.combo { color: var(--accent); font-family: var(--display); font-size: 18px; font-weight: 600; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cost { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; opacity: .8; }
+.cost .coin { width: 14px; height: 14px; }
+
+/* Overlays */
+.overlay { position: fixed; inset: 0; background: rgba(8, 20, 17, .55); display: grid; place-items: center; padding: 16px; z-index: 20; }
+.sheet { background: var(--surface); border-radius: 22px; padding: 22px; width: min(400px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow: auto; }
+.sheet h2 { font-size: 28px; }
+.sheet p { margin: 0; color: var(--muted); line-height: 1.5; }
+.sheet .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.sheet .row > .btn { flex: 1; }
+.reward { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 22px; font-weight: 600; color: var(--gold); }
+.dev textarea { width: 100%; box-sizing: border-box; min-height: 220px; font: 12px/1.45 ui-monospace, Menlo, monospace; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); padding: 10px; }
+.dev .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.dev label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.dev input, .dev select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); min-width: 0; }
+.dev .err { color: var(--bad); font-size: 13px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 500; z-index: 30; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: reduce) { .tile, .progress div { transition: none; } .tile.hint .face, .tile.wrong .face { animation: none; } }
+</style>
+
+<div class="app" id="app"></div>
+<div id="layer"></div>
+
+<script>/*ENGINE*/</script>
+<script>
+const DEFAULT_CONFIG = /*CONFIG*/;
+const GOAL_ICON = { clear: '◻', matches: '⇄', score: '★' };
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+let config = store.get('sum10.config', null) || DEFAULT_CONFIG;
+let save = store.get('sum10.save', null) || { username: null, coins: 0, completed: {} };
+const persist = () => store.set('sum10.save', save);
+
+const $app = document.getElementById('app');
+const $layer = document.getElementById('layer');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hue = v => (v * 47 + 160) % 360;
+const tileBg = v => `hsl(${hue(v)} var(--tile-s) var(--tile-l))`;
+const coinsChip = () => `<span class="coins" aria-label="Coins"><span class="coin"></span><span class="num" id="coinCount">${save.coins}</span></span>`;
+const fmtTime = s => { s = Math.ceil(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+function goalText(L) {
+  const g = L.goal;
+  let t = g.type === 'clear' ? 'Clear the whole board' : g.type === 'matches' ? `Make ${g.value} pairs` : `Score ${g.value} points`;
+  if (L.timeLimitSec) t += ` in ${fmtTime(L.timeLimitSec)}`;
+  if (L.moveLimit) t += ` in ${L.moveLimit} moves`;
+  return t;
+}
+const highestUnlocked = () => { let n = 1; while (save.completed[n]) n++; return n; };
+
+// ---------- Welcome ----------
+function showWelcome() {
+  $app.innerHTML = `
+  <div class="welcome">
+    <div class="logo" aria-hidden="true">
+      <span style="background:${tileBg(3)}">3</span><span style="background:${tileBg(7)}">7</span><span style="background:${tileBg(10)}">=</span>
+      <span style="background:${tileBg(6)}">6</span><span style="background:${tileBg(4)}">4</span><span style="background:${tileBg(1)}">10</span>
+    </div>
+    <div><h1>Sum10</h1></div>
+    <p>Tap two neighbouring tiles that make the target number. They vanish, new ones fall in, and quick pairs build a combo.</p>
+    <form class="field" id="nameForm">
+      <label class="label" for="username">Pick a username</label>
+      <input id="username" maxlength="16" autocomplete="nickname" placeholder="e.g. tenmaster" required>
+      <button class="btn primary" type="submit">Start playing</button>
+    </form>
+    <div class="bonus-note"><span class="coin"></span> ${config.economy.welcomeBonusCoins} coin welcome bonus when you set your username</div>
+  </div>`;
+  document.getElementById('nameForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('username').value.trim();
+    if (!name) return;
+    save.username = name;
+    save.coins += config.economy.welcomeBonusCoins;
+    persist();
+    showMap();
+    modal(`<h2>Welcome, ${esc(name)}!</h2>
+      <div class="reward"><span class="coin"></span>+${config.economy.welcomeBonusCoins} welcome bonus</div>
+      <p>Use coins for hints (${config.economy.hintCostCoins} each). Every level you finish pays ${config.economy.levelCompleteCoins} more.</p>
+      <div class="row"><button class="btn primary" data-close>Let's go</button></div>`);
+  });
+}
+
+// ---------- Map ----------
+function showMap() {
+  stopLoop();
+  const cur = highestUnlocked();
+  const cells = config.levels.filter(l => l.id < 900).map(l => {
+    const L = safeResolve(l.id); if (!L) return '';
+    const done = !!save.completed[l.id], locked = l.id > cur;
+    const cls = ['lvl', done && 'done', l.id === cur && 'current', locked && 'locked', l.milestone && 'milestone'].filter(Boolean).join(' ');
+    const extra = L.timeLimitSec ? '⏱' : L.moveLimit ? '#' : '';
+    return `<button class="${cls}" data-level="${l.id}" ${locked ? 'disabled' : ''} aria-label="Level ${l.id}${locked ? ', locked' : ''}">
+      <b>${l.id}</b><small>${L.opSymbol}${L.target} ${GOAL_ICON[L.goal.type]}${extra}</small></button>`;
+  }).join('');
+  $app.innerHTML = `
+    <div class="topbar"><span class="label">Hi, ${esc(save.username)}</span>${coinsChip()}</div>
+    <div class="map-head"><h2>Levels</h2><span style="color:var(--muted);font-size:13px">${Object.values(save.completed).filter(x => !x.unlockedOnly).length} of ${config.levels.filter(l => l.id < 900).length} complete</span></div>
+    <div class="legend"><span>◻ clear board</span><span>⇄ make pairs</span><span>★ reach score</span><span>⏱ timed</span><span># move limit</span></div>
+    <div class="levels">${cells}</div>
+    <div class="map-foot">
+      <button class="btn small" id="devBtn">Edit config</button>
+      <button class="btn small" id="unlockBtn">Unlock all (testing)</button>
+      <button class="btn small" id="resetBtn">Reset progress</button>
+    </div>`;
+  $app.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(+b.dataset.level)));
+  document.getElementById('devBtn').onclick = showDev;
+  document.getElementById('unlockBtn').onclick = () => { config.levels.forEach(l => { if (!save.completed[l.id]) save.completed[l.id] = { score: 0, unlockedOnly: true }; }); persist(); showMap(); };
+  document.getElementById('resetBtn').onclick = () => modal(`<h2>Reset progress?</h2><p>This clears your username, coins and finished levels on this device.</p>
+    <div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" id="doReset">Reset</button></div>`, m => {
+      m.querySelector('#doReset').onclick = () => { store.del('sum10.save'); save = { username: null, coins: 0, completed: {} }; closeModal(); showWelcome(); };
+    });
+}
+function safeResolve(id) { try { return Sum10.resolveLevel(config, id); } catch (e) { return null; } }
+
+// ---------- Game ----------
+let game = null, raf = 0, lastTs = 0, selected = null, hintPair = null, tileEls = new Map(), dragging = false, paused = false;
+
+function startLevel(id) {
+  closeModal();
+  try { game = new Sum10.Game(config, id); }
+  catch (e) { toast(e.message); return; }
+  selected = null; hintPair = null; tileEls = new Map(); paused = false;
+  const L = game.level;
+  $app.innerHTML = `
+    <div class="topbar"><button class="btn small" id="backBtn">← Levels</button><span class="label">Level ${L.id < 900 ? L.id : 'custom'}</span>${coinsChip()}</div>
+    <div class="goal-card">
+      <div class="equation" aria-label="Pair two tiles that make ${L.target}"><i></i>${L.opSymbol}<i></i>= ${L.target}</div>
+      <div class="goal-text">${goalText(L)}</div>
+      <div class="limit" id="limit" ${L.timeLimitSec || L.moveLimit ? '' : 'hidden'}><span class="label">${L.timeLimitSec ? 'Time' : 'Moves'}</span><span class="num" id="limitVal"></span></div>
+    </div>
+    <div class="stats">
+      <div><span class="label">Score</span><span class="num" id="score">0</span></div>
+      <div><span class="label">Pairs</span><span class="num" id="matches">0</span></div>
+      <div><span class="label">Combo</span><span class="num" id="mult">×1</span></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="prog"></div></div>
+    <div class="board" id="board"><div class="board-inner" id="boardInner" style="aspect-ratio:${game.cols}/${game.rows}"></div></div>
+    <div class="feedback" id="feedback">${L.opSymbol === '+' ? 'Find two neighbours that add up to ' + L.target : L.opSymbol === '×' ? 'Find two neighbours that multiply to ' + L.target : 'Find two neighbours ' + L.target + ' apart'}</div>
+    <div class="actions">
+      <button class="btn" id="restartBtn">Restart</button>
+      <button class="btn" id="hintBtn">Hint <span class="cost"><span class="coin"></span>${config.economy.hintCostCoins}</span></button>
+    </div>`;
+  document.getElementById('backBtn').onclick = showMap;
+  document.getElementById('restartBtn').onclick = () => startLevel(id);
+  document.getElementById('hintBtn').onclick = useHint;
+  const inner = document.getElementById('boardInner');
+  inner.style.setProperty('--tile-font', Math.max(16, Math.round(150 / Math.max(game.cols, game.rows))) + 'px');
+  inner.addEventListener('pointerdown', onPointerDown);
+  inner.addEventListener('pointermove', onPointerMove);
+  renderBoard(true);
+  renderHud();
+  lastTs = performance.now();
+  stopLoop(); raf = requestAnimationFrame(loop);
+}
+
+function loop(ts) {
+  const dt = Math.min(0.25, (ts - lastTs) / 1000); lastTs = ts;
+  if (game && game.status === 'playing' && !paused && !document.hidden) {
+    game.tick(dt);
+    if (game.status !== 'playing') endLevel();
+    renderLimit();
+  }
+  raf = requestAnimationFrame(loop);
+}
+function stopLoop() { cancelAnimationFrame(raf); raf = 0; }
+
+function renderBoard(initial) {
+  const inner = document.getElementById('boardInner');
+  const w = 100 / game.cols, h = 100 / game.rows;
+  const alive = new Set();
+  game.grid.forEach((t, i) => {
+    if (!t) return;
+    alive.add(t.id);
+    const [r, c] = game.rc(i);
+    let el = tileEls.get(t.id);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'tile';
+      el.innerHTML = `<div class="face" style="background:${tileBg(t.v)}">${t.v}</div>`;
+      el.style.width = w + '%'; el.style.height = h + '%'; el.style.left = (c * w) + '%';
+      el.style.top = initial ? (r * h) + '%' : (-h * 1.2) + '%';
+      if (!initial) el.style.opacity = '0';
+      inner.appendChild(el); tileEls.set(t.id, el);
+      el.getBoundingClientRect();
+      el.style.opacity = '1';
+    }
+    el.dataset.index = i;
+    el.style.left = (c * w) + '%';
+    el.style.top = (r * h) + '%';
+    el.classList.toggle('sel', selected === i);
+    el.classList.toggle('hint', !!hintPair && hintPair.includes(i));
+  });
+  for (const [id, el] of tileEls) if (!alive.has(id)) {
+    tileEls.delete(id); delete el.dataset.index; el.classList.add('gone'); setTimeout(() => el.remove(), 220);
+  }
+}
+
+function renderHud() {
+  document.getElementById('score').textContent = game.score;
+  document.getElementById('matches').textContent = game.matches;
+  document.getElementById('mult').textContent = '×' + game.multiplier;
+  const p = game.goalProgress();
+  document.getElementById('prog').style.width = Math.min(100, 100 * p.current / p.total) + '%';
+  const cc = document.getElementById('coinCount'); if (cc) cc.textContent = save.coins;
+  renderLimit();
+}
+function renderLimit() {
+  const el = document.getElementById('limitVal'); if (!el) return;
+  if (game.timeLeft != null) { el.textContent = fmtTime(game.timeLeft); document.getElementById('limit').classList.toggle('warn', game.timeLeft <= 10); }
+  else if (game.movesLeft != null) { el.textContent = game.movesLeft; document.getElementById('limit').classList.toggle('warn', game.movesLeft <= 3); }
+}
+
+function tileIndexAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const t = el && el.closest('.tile');
+  return t && t.dataset.index !== undefined ? +t.dataset.index : null;
+}
+function onPointerDown(e) {
+  if (game.status !== 'playing') return;
+  const i = tileIndexAt(e.clientX, e.clientY); if (i == null) return;
+  dragging = true;
+  if (selected == null || selected === i) { selected = selected === i ? null : i; renderBoard(); return; }
+  attempt(selected, i);
+}
+function onPointerMove(e) {
+  if (!dragging || selected == null || game.status !== 'playing') return;
+  const i = tileIndexAt(e.clientX, e.clientY);
+  if (i != null && i !== selected && game.neighbors(selected).includes(i)) { dragging = false; attempt(selected, i); }
+}
+function attempt(a, b) {
+  const fb = document.getElementById('feedback');
+  if (!game.neighbors(a).includes(b)) { selected = b; renderBoard(); return; }
+  const res = game.tryMatch(a, b);
+  if (!res.ok) {
+    const el = [...tileEls.values()].find(x => +x.dataset.index === b);
+    if (el) { el.classList.remove('wrong'); el.getBoundingClientRect(); el.classList.add('wrong'); }
+    const va = game.grid[a].v, vb = game.grid[b].v;
+    fb.className = 'feedback'; fb.textContent = `${va} ${game.level.opSymbol} ${vb} = ${game.level.opFn(va, vb)}, not ${game.level.target}`;
+    selected = b; renderBoard(); renderHud(); return;
+  }
+  selected = null; hintPair = null;
+  if (res.combo > 0) { fb.className = 'feedback combo'; fb.textContent = `Combo ×${res.multiplier}! +${res.points}`; }
+  else { fb.className = 'feedback'; fb.textContent = `+${res.points}`; }
+  renderBoard(); renderHud();
+  if (game.status !== 'playing') setTimeout(endLevel, 350);
+}
+
+function useHint() {
+  if (game.status !== 'playing') return;
+  const cost = config.economy.hintCostCoins;
+  if (save.coins < cost) {
+    modal(`<h2>Not enough coins</h2><p>A hint costs ${cost} coins and you have ${save.coins}. In the real app this is where the coin shop opens (in-app purchase).</p>
+      <div class="row"><button class="btn primary" data-close>OK</button></div>`);
+    return;
+  }
+  const pair = game.hint();
+  if (!pair) { toast('No pair to show. Try Restart.'); return; }
+  save.coins -= cost; persist();
+  hintPair = pair; selected = null;
+  renderBoard(); renderHud();
+}
+
+function endLevel() {
+  if (paused) return; paused = true;
+  const L = game.level, won = game.status === 'won';
+  let reward = 0;
+  if (won) {
+    const first = !save.completed[L.id] || save.completed[L.id].unlockedOnly;
+    if (L.id < 900 && (first || config.economy.rewardOnReplay)) reward = L.rewardCoins;
+    save.coins += reward;
+    if (L.id < 900) save.completed[L.id] = { score: Math.max(game.score, (save.completed[L.id] || {}).score || 0) };
+    persist();
+  }
+  renderHud();
+  const reasons = { time: 'Time ran out.', moves: 'You ran out of moves.', stuck: 'The remaining tiles can no longer all be paired.' };
+  const hasNext = won && config.levels.some(l => l.id === L.id + 1) && L.id < 900;
+  modal(won
+    ? `<h2>Level ${L.id < 900 ? L.id : ''} complete</h2>
+       <p>Score ${game.score} · ${game.matches} pairs</p>
+       ${reward ? `<div class="reward"><span class="coin"></span>+${reward} coins</div>` : `<p>No coins for replays.</p>`}
+       <div class="row"><button class="btn" id="mapBtn">Levels</button>${hasNext ? `<button class="btn primary" id="nextBtn">Next level</button>` : ''}</div>`
+    : `<h2>Not this time</h2><p>${reasons[game.lostReason] || ''} ${goalText(L)}.</p>
+       <div class="row"><button class="btn" id="mapBtn">Levels</button><button class="btn primary" id="retryBtn">Try again</button></div>`,
+    m => {
+      m.querySelector('#mapBtn').onclick = () => { closeModal(); showMap(); };
+      const n = m.querySelector('#nextBtn'); if (n) n.onclick = () => startLevel(L.id + 1);
+      const r = m.querySelector('#retryBtn'); if (r) r.onclick = () => startLevel(L.id);
+    }, true);
+}
+
+// ---------- Modal ----------
+function modal(html, setup, sticky) {
+  $layer.innerHTML = `<div class="overlay"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  const ov = $layer.firstElementChild;
+  ov.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  if (!sticky) ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+  if (setup) setup(ov);
+}
+function closeModal() { $layer.innerHTML = ''; }
+
+// ---------- Config editor (dev tools) ----------
+function showDev() {
+  const ops = Object.keys(Sum10.OPERATIONS).map(k => `<option value="${k}">${Sum10.OPERATIONS[k].label} (${Sum10.OPERATIONS[k].symbol})</option>`).join('');
+  modal(`<div class="dev" style="display:flex;flex-direction:column;gap:14px">
+    <h2>Config</h2>
+    <p>Everything in the game comes from this JSON: economy, scoring, rules and all levels. Edit and apply to try changes. Saved on this device only.</p>
+    <h3 style="font-size:18px">Quick custom level</h3>
+    <div class="grid2">
+      <label>Rows<input id="cRows" type="number" min="2" max="9" value="5"></label>
+      <label>Columns<input id="cCols" type="number" min="2" max="8" value="5"></label>
+      <label>Operation<select id="cOp">${ops}</select></label>
+      <label>Target<input id="cTarget" type="number" min="1" value="10"></label>
+      <label>Goal<select id="cGoal"><option value="matches">Make pairs</option><option value="score">Reach score</option><option value="clear">Clear board</option></select></label>
+      <label>Goal value<input id="cValue" type="number" min="1" value="15"></label>
+      <label>Time limit (s)<input id="cTime" type="number" min="0" value="0"></label>
+      <label>Move limit<input id="cMoves" type="number" min="0" value="0"></label>
+    </div>
+    <button class="btn primary" id="playCustom">Play custom level</button>
+    <div class="err" id="cErr"></div>
+    <h3 style="font-size:18px">Full config JSON</h3>
+    <textarea id="cfgText" spellcheck="false"></textarea>
+    <div class="err" id="cfgErr"></div>
+    <div class="row"><button class="btn" id="cfgReset">Restore default</button><button class="btn primary" id="cfgApply">Apply</button></div>
+    <button class="btn" data-close>Close</button>
+  </div>`, m => {
+    m.querySelector('#cfgText').value = JSON.stringify(config, null, 2);
+    m.querySelector('#cfgApply').onclick = () => {
+      try {
+        const c = JSON.parse(m.querySelector('#cfgText').value);
+        c.levels.forEach(l => Sum10.resolveLevel(c, l.id));
+        config = c; store.set('sum10.config', c); closeModal(); showMap(); toast('Config applied');
+      } catch (e) { m.querySelector('#cfgErr').textContent = e.message; }
+    };
+    m.querySelector('#cfgReset').onclick = () => { config = DEFAULT_CONFIG; store.del('sum10.config'); closeModal(); showMap(); toast('Default config restored'); };
+    m.querySelector('#playCustom').onclick = () => {
+      const v = id => +m.querySelector(id).value;
+      const lvl = { id: 999, rows: v('#cRows'), cols: v('#cCols'), operation: m.querySelector('#cOp').value, target: v('#cTarget'), goal: { type: m.querySelector('#cGoal').value } };
+      if (lvl.goal.type !== 'clear') lvl.goal.value = v('#cValue');
+      if (v('#cTime')) lvl.timeLimitSec = v('#cTime');
+      if (v('#cMoves')) lvl.moveLimit = v('#cMoves');
+      if (lvl.operation === 'product') lvl.maxTile = lvl.target;
+      if (lvl.operation === 'difference') lvl.maxTile = Math.max(9, lvl.target + 6);
+      const c = JSON.parse(JSON.stringify(config));
+      c.levels = c.levels.filter(l => l.id !== 999).concat([lvl]);
+      try { Sum10.resolveLevel(c, 999); config = c; startLevel(999); }
+      catch (e) { m.querySelector('#cErr').textContent = e.message; }
+    };
+  });
+}
+
+window.addEventListener('pointerup', () => { dragging = false; });
+if (save.username) showMap(); else showWelcome();
+</script>
