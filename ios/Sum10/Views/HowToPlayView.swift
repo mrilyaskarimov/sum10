@@ -18,6 +18,7 @@ struct HowToPlayView: View {
                         row(badge: AnyView(LegendBadge(text: "Make 10")), "Pairs in this level must make 10.")
                         row(icon: "checkmark.circle.fill", tint: Theme.good, "Finished. You can play it again.")
                         row(badge: AnyView(Text("PLAY").font(.system(size: 10, weight: .heavy)).padding(6).background(Theme.accent, in: Capsule()).foregroundStyle(.white)), "Your next level.")
+                        row(badge: AnyView(Circle().fill(Theme.accent.opacity(0.7)).background(Circle().fill(.white)).overlay(Circle().stroke(.white, lineWidth: 2)).frame(width: 26, height: 26)), "Open but not finished yet, for example a level you opened early with coins.")
                         row(icon: "lock.fill", tint: .secondary, "Locked. Finish the level before it to open it.")
                         row(badge: AnyView(HStack(spacing: 3) { CoinIcon(size: 12); Text("\(config.economy.unlockLevelCoins)").font(.caption2.weight(.bold)) }), "Open the next locked level early for \(config.economy.unlockLevelCoins) coins.")
                         row(icon: "circle", tint: Theme.gold, "Gold ring: a bonus level that pays extra coins.")

@@ -268,8 +268,9 @@ private struct LevelNode: View {
                 }
                 Circle()
                     .fill(fill)
+                    .background(Circle().fill(.white))   // solid, so the map art never shows through a level
                     .frame(width: size, height: size)
-                    .overlay(Circle().stroke(level.milestone ? Theme.gold : .clear, lineWidth: 4))
+                    .overlay(Circle().stroke(level.milestone ? Theme.gold : (unlocked && !done && !isCurrent ? .white : .clear), lineWidth: level.milestone ? 4 : 3))
                     .shadow(color: .black.opacity(unlocked ? 0.15 : 0), radius: 6, y: 4)
                 VStack(spacing: 0) {
                     if unlocked {
