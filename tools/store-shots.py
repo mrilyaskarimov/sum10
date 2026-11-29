@@ -45,9 +45,9 @@ def decorate(img, seed):
         x, y = rnd.randint(-40, w + 40), rnd.randint(-40, h + 40)
         d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, rnd.randint(25, 55)))
     font = ImageFont.truetype(os.path.join(FONT_DIR, "InterDisplay-Black.otf"), 70)
-    for _ in range(8):
+    for _ in range(5):
         s = rnd.randint(90, 130)
-        x, y = rnd.randint(0, w - s), rnd.choice([rnd.randint(0, 380), rnd.randint(h - 300, h - s)])
+        x, y = rnd.randint(0, w - s), rnd.randint(h - 300, h - s)   # bottom only, never behind the caption
         tile = Image.new("RGBA", (s, s), (0, 0, 0, 0))
         td = ImageDraw.Draw(tile)
         td.rounded_rectangle((0, 0, s - 1, s - 1), radius=s // 4, fill=(255, 255, 255, 70))
