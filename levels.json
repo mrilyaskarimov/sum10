@@ -41,7 +41,7 @@
       "admob": {
         "appId": "ca-app-pub-4305960980919030~4343138798",
         "bannerUnitId": "ca-app-pub-4305960980919030/6829701338",
-        "interstitialUnitId": "ca-app-pub-3940256099942544/4411468910",
+        "interstitialUnitId": "ca-app-pub-4305960980919030/9669945108",
         "rewardedUnitId": "ca-app-pub-4305960980919030/2992856115",
         "useTestAdsInDebug": true
       }
