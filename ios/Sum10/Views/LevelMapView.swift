@@ -100,7 +100,7 @@ struct LevelMapView: View {
         .sheet(item: $shopReason) { r in
             ShopSheet(config: config, player: player, store: store, ads: ads, reason: r.text).adHost()
         }
-        .sheet(isPresented: $showSettings) { SettingsSheet(player: player, store: store) }
+        .sheet(isPresented: $showSettings, onDismiss: showMapTip) { SettingsSheet(player: player, store: store) }
         .alert("Open level \(unlockCandidate ?? 0)?",
                isPresented: Binding(get: { unlockCandidate != nil }, set: { if !$0 { unlockCandidate = nil } })) {
             Button("Open for \(config.economy.unlockLevelCoins) coins") { buyUnlock() }
