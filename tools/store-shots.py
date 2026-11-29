@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "store", "raw")
-FONT_DIR = sys.argv[sys.argv.index("--fonts") + 1] if "--fonts" in sys.argv else "/usr/share/fonts/opentype/inter"
+FONT_DIR = sys.argv[sys.argv.index("--fonts") + 1] if "--fonts" in sys.argv else os.path.join(ROOT, "tools", "fonts")
 
 # file, headline, subline, gradient top, gradient bottom
 SHOTS = [
