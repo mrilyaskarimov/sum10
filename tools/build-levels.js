@@ -16,6 +16,7 @@ const SETTINGS = {
     hintCostCoins: 10,
     levelCompleteCoins: 5,      // default reward, a level can override with rewardCoins
     rewardOnReplay: false,      // replays give no coins (prevents farming)
+    unlockLevelCoins: 50,       // pay to open the next locked level without finishing the current one
   },
   scoring: {
     pointsPerMatch: 10,
@@ -30,6 +31,45 @@ const SETTINGS = {
     wrongPairBreaksCombo: true,
   },
   levelDefaults: { operation: 'sum', timeLimitSec: null, moveLimit: null },
+  monetization: {
+    removeAdsProductId: 'com.sum10game.app.removeads',  // non-consumable in App Store Connect
+    removeAdsPriceFallback: '$1.99',  // shown only if the App Store price can't be loaded
+    parentalGate: true,               // ask a grown-up before any purchase (kid-friendly)
+    ads: {
+      enabled: true,
+      firstInterstitialAfterLevel: 5, // no ads while players learn the game
+      interstitialEveryNWins: 3,
+      minSecondsBetweenInterstitials: 120,
+      rewardedAdCoins: 20,            // "Watch an ad for coins"
+      childDirected: true,            // ad network setting: treat as child-directed, no personalised ads
+      maxAdContentRating: 'G',
+      bannerOnMap: true,              // small banner at the bottom of the level map only, never during play
+      admob: {
+        // The App ID also goes in ios/project.yml (Info.plist GADApplicationIdentifier).
+        appId: 'ca-app-pub-4305960980919030~4343138798',
+        bannerUnitId: 'ca-app-pub-4305960980919030/6829701338',
+        interstitialUnitId: 'ca-app-pub-3940256099942544/4411468910',  // TEST unit, replace with the real one
+        rewardedUnitId: 'ca-app-pub-3940256099942544/1712485313',      // TEST unit, replace with the real one
+        useTestAdsInDebug: true,      // debug builds always show Google test ads (never click your own live ads)
+      },
+    },
+  },
+  feedback: { haptics: true },
+  // First-time tips. Shown once each. {target}, {hintCost}, {unlockCost} are filled in automatically.
+  // trigger: mapOpen | levelStart | firstMatch. anchor: which part of the screen the arrow points at.
+  tutorial: {
+    tips: [
+      { id: 'map-current', trigger: 'mapOpen', anchor: 'currentLevel', text: 'This is your level. Tap it to play.' },
+      { id: 'pair-demo', trigger: 'levelStart', when: { level: 1 }, anchor: 'board', demo: 'pair', text: 'Tap two neighbours that make {target}.' },
+      { id: 'combo', trigger: 'firstMatch', anchor: 'combo', text: 'Make the next pair quickly to build a combo.' },
+      { id: 'hint', trigger: 'levelStart', when: { minLevel: 2 }, anchor: 'hint', text: 'Stuck? A hint shows a pair for {hintCost} coins. Tapping it again is free.' },
+      { id: 'timer', trigger: 'levelStart', when: { timed: true }, anchor: 'limit', text: 'Beat the clock. Reach the goal before time runs out.' },
+      { id: 'score', trigger: 'levelStart', when: { goal: 'score' }, anchor: 'goal', text: 'Reach this score to win. Combos help a lot.' },
+      { id: 'moves', trigger: 'levelStart', when: { moveLimit: true }, anchor: 'limit', text: 'You only have this many moves.' },
+      { id: 'clear', trigger: 'levelStart', when: { goal: 'clear', minLevel: 2 }, anchor: 'board', text: 'Clear every tile. Choose pairs so no tile is left alone.' },
+      { id: 'unlock', trigger: 'mapOpen', when: { minLevel: 3 }, anchor: 'nextLocked', text: 'Stuck? Open the next level for {unlockCost} coins.' },
+    ],
+  },
 };
 
 // id: [rows, cols, target, goal, goalValue (null = auto-balance), timeLimitSec, moveLimit, extra]

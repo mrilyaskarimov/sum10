@@ -30,15 +30,39 @@ enum Theme {
     }
 }
 
+/// Vibration feedback. Turned off by the player in Settings, or for everyone with feedback.haptics in levels.json.
 enum Haptics {
+    static var enabled = true
+    static var allowedByConfig = true
+    private static var on: Bool { enabled && allowedByConfig }
+
+    static func select() {
+        guard on else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
     static func match(combo: Int) {
+        guard on else { return }
         UIImpactFeedbackGenerator(style: combo > 0 ? .medium : .light).impactOccurred()
     }
     static func wrong() {
+        guard on else { return }
         UINotificationFeedbackGenerator().notificationOccurred(.error)
     }
+    static func hint() {
+        guard on else { return }
+        UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 0.8)
+    }
     static func win() {
+        guard on else { return }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+    static func unlock() {
+        guard on else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+    static func warning() {
+        guard on else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
     }
 }
 

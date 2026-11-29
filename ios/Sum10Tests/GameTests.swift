@@ -104,4 +104,74 @@ final class GameTests: XCTestCase {
         XCTAssertTrue(store.spend(10))
         XCTAssertEqual(store.coins, 45)
     }
+
+    // MARK: UX round 1
+
+    private func freshStore(_ name: String) throws -> PlayerStore {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        return PlayerStore(defaults: defaults)
+    }
+
+    func testHintIsChargedOnlyOnceUntilUsed() throws {
+        let config = try loadConfig()
+        let store = try freshStore("sum10.tests.hint")
+        store.add(50)
+        let session = try GameSession(config: config, levelId: 6, player: store)
+        XCTAssertEqual(session.useHint(), .shown)
+        XCTAssertEqual(store.coins, 40)
+        XCTAssertEqual(session.useHint(), .reshown, "second tap re-shows the same hint")
+        XCTAssertEqual(session.useHint(), .reshown)
+        XCTAssertEqual(store.coins, 40, "re-showing is free")
+        let pair = try XCTUnwrap(session.hintPair)
+        session.tap(pair.0)
+        session.tap(pair.1)
+        XCTAssertFalse(session.hintActive, "hint is used up after pairing its tiles")
+        XCTAssertEqual(session.useHint(), .shown)
+        XCTAssertEqual(store.coins, 30)
+    }
+
+    func testUnlockNextLevelWithCoins() throws {
+        let config = try loadConfig()
+        let store = try freshStore("sum10.tests.unlock")
+        XCTAssertEqual(store.highestUnlocked(in: config), 1)
+        XCTAssertEqual(store.nextLockedLevel(in: config), 2)
+        XCTAssertEqual(store.unlock(2, config: config), .notEnoughCoins)
+        store.add(config.economy.unlockLevelCoins)
+        XCTAssertEqual(store.unlock(3, config: config), .notAllowed, "only the next locked level can be bought")
+        XCTAssertEqual(store.unlock(2, config: config), .unlocked)
+        XCTAssertEqual(store.coins, 0)
+        XCTAssertTrue(store.isUnlocked(1, in: config), "earlier levels stay playable")
+        XCTAssertTrue(store.isUnlocked(2, in: config))
+        XCTAssertFalse(store.isUnlocked(3, in: config))
+        XCTAssertEqual(store.highestUnlocked(in: config), 2)
+    }
+
+    func testTipsShowOnceAndMatchTheirLevel() throws {
+        let config = try loadConfig()
+        let store = try freshStore("sum10.tests.tips")
+        let level1 = try ResolvedLevel(config: config, levelId: 1)
+        let level3 = try ResolvedLevel(config: config, levelId: 3)
+        XCTAssertEqual(TipEngine.next(.levelStart, config: config, player: store, level: level1)?.id, "pair-demo")
+        store.markTipSeen("pair-demo")
+        XCTAssertNil(TipEngine.next(.levelStart, config: config, player: store, level: level1))
+        XCTAssertEqual(TipEngine.next(.levelStart, config: config, player: store, level: level3)?.id, "hint")
+        store.markTipSeen("hint")
+        XCTAssertEqual(TipEngine.next(.levelStart, config: config, player: store, level: level3)?.id, "timer")
+        let tip = try XCTUnwrap(config.tutorial.tips.first { $0.id == "unlock" })
+        XCTAssertTrue(TipEngine.text(tip, config: config, level: nil).contains("50"))
+    }
+
+    func testOldSavesStillLoad() throws {
+        let name = "sum10.tests.oldsave"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        let old = #"{"username":"ilyas","coins":75,"welcomeBonusGranted":true,"bestScores":{"1":30}}"#
+        defaults.set(Data(old.utf8), forKey: "sum10.save.v1")
+        let store = PlayerStore(defaults: defaults)
+        XCTAssertEqual(store.username, "ilyas")
+        XCTAssertEqual(store.coins, 75)
+        XCTAssertTrue(store.isCompleted(1))
+        XCTAssertFalse(store.adsRemoved)
+    }
 }

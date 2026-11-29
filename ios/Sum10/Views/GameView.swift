@@ -7,6 +7,7 @@ struct GameScreen: View {
     @State private var session: GameSession?
     @State private var loadError: String?
     @Environment(\.dismiss) private var dismiss
+    @Environment(AdManager.self) private var ads
 
     init(config: GameConfig, player: PlayerStore, startLevel: Int) {
         self.config = config
@@ -19,9 +20,9 @@ struct GameScreen: View {
             if let session {
                 GameView(session: session,
                          onRestart: { start(session.level.id) },
-                         onNext: { start(session.level.id + 1) },
+                         onNext: { afterLevel(session) { start(session.level.id + 1) } },
                          hasNext: config.levels.contains { $0.id == session.level.id + 1 },
-                         onClose: { dismiss() })
+                         onClose: { afterLevel(session) { dismiss() } })
                     .id(ObjectIdentifier(session))
             } else {
                 VStack(spacing: 16) {
@@ -29,6 +30,16 @@ struct GameScreen: View {
                     Button("Back") { dismiss() }
                 }
             }
+        }
+        .adHost()
+    }
+
+    /// Between levels is the only place a full-screen ad may appear (never during play).
+    private func afterLevel(_ session: GameSession, then next: @escaping () -> Void) {
+        guard session.outcome?.won == true else { next(); return }
+        Task {
+            await ads.afterWin(levelId: session.level.id)
+            next()
         }
     }
 
@@ -45,9 +56,15 @@ struct GameView: View {
     let hasNext: Bool
     let onClose: () -> Void
 
-    @State private var paused = false
-    @State private var showNoCoins = false
+    @State private var inBackground = false
+    @State private var shopReason: String?
+    @State private var tip: TipConfig?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(StoreManager.self) private var store
+    @Environment(AdManager.self) private var ads
+
+    /// The clock stops while the app is in the background, a tip is open, the shop is open or an ad is showing.
+    private var paused: Bool { inBackground || tip != nil || shopReason != nil || ads.showing != nil }
 
     private var game: Game { session.game }
 
@@ -59,7 +76,8 @@ struct GameView: View {
             ProgressView(value: game.goalProgress.fraction)
                 .tint(Theme.good)
                 .animation(.easeOut(duration: 0.3), value: game.goalProgress.fraction)
-            BoardView(session: session)
+            BoardView(session: session, showDemo: tip?.demo == "pair")
+                .tipAnchor(.board)
             feedback
             HStack(spacing: 10) {
                 Button(action: onRestart) {
@@ -68,13 +86,21 @@ struct GameView: View {
                 .buttonStyle(.bordered)
                 Button(action: hint) {
                     HStack(spacing: 6) {
-                        Text("Hint")
-                        CoinIcon(size: 14)
-                        Text("\(session.config.economy.hintCostCoins)").font(.footnote).opacity(0.8)
+                        Image(systemName: "lightbulb.fill")
+                        if session.hintActive {
+                            Text("Show again")
+                            Text("free").font(.footnote).opacity(0.8)
+                        } else {
+                            Text("Hint")
+                            CoinIcon(size: 14)
+                            Text("\(session.config.economy.hintCostCoins)").font(.footnote).opacity(0.8)
+                        }
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 6)
                 }
                 .buttonStyle(.bordered)
+                .tipAnchor(.hint)
+                .accessibilityLabel(session.hintActive ? "Show the hint again, free" : "Hint, costs \(session.config.economy.hintCostCoins) coins")
             }
             .controlSize(.large)
             .font(.headline)
@@ -92,12 +118,18 @@ struct GameView: View {
             }
         }
         .animation(.easeInOut(duration: 0.25), value: session.outcome)
-        .alert("Not enough coins", isPresented: $showNoCoins) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("A hint costs \(session.config.economy.hintCostCoins) coins and you have \(session.player.coins). The coin shop will open here once in-app purchases are added.")
+        .tipOverlay(tip, text: tip.map { TipEngine.text($0, config: session.config, level: session.level) } ?? "") {
+            if let t = tip { session.player.markTipSeen(t.id) }
+            withAnimation { tip = nil }
+            // Queue the next tip for this level, if any.
+            Task { try? await Task.sleep(for: .milliseconds(350)); showTip(.levelStart) }
         }
-        .onChange(of: scenePhase) { _, phase in paused = phase != .active }
+        .sheet(item: Binding(get: { shopReason.map { ShopReasonItem(text: $0) } }, set: { if $0 == nil { shopReason = nil } })) { r in
+            ShopSheet(config: session.config, player: session.player, store: store, ads: ads, reason: r.text).adHost()
+        }
+        .onChange(of: scenePhase) { _, phase in inBackground = phase != .active }
+        .onChange(of: session.game.matches) { old, new in if old == 0 && new == 1 { showTip(.firstMatch) } }
+        .onAppear { showTip(.levelStart) }
         .task {
             // Game clock. Pauses when the app goes to the background.
             var last = Date()
@@ -149,6 +181,7 @@ struct GameView: View {
         .padding(.horizontal, 16).padding(.vertical, 14)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.line, lineWidth: 1.5))
+        .tipAnchor(.goal)
     }
 
     private var blank: some View {
@@ -163,13 +196,14 @@ struct GameView: View {
             Text(title).font(.caption2.weight(.semibold)).tracking(1.2).foregroundStyle(.secondary)
             Text(value).font(Theme.display(26)).monospacedDigit().foregroundStyle(warn ? Theme.bad : .primary)
         }
+        .tipAnchor(.limit)
     }
 
     private var stats: some View {
         HStack {
             stat("SCORE", "\(game.score)")
             stat("PAIRS", "\(game.matches)")
-            stat("COMBO", "×\(game.multiplier.compact)")
+            stat("COMBO", "×\(game.multiplier.compact)").tipAnchor(.combo)
         }
     }
 
@@ -199,13 +233,31 @@ struct GameView: View {
 
     private func hint() {
         withAnimation {
-            if session.useHint() == .notEnoughCoins { showNoCoins = true }
+            if session.useHint() == .notEnoughCoins {
+                shopReason = "A hint costs \(session.config.economy.hintCostCoins) coins and you have \(session.player.coins)."
+            }
+        }
+    }
+
+    private func showTip(_ trigger: TipTrigger) {
+        guard tip == nil, session.outcome == nil else { return }
+        var available: Set<TipAnchor> = [.board, .combo, .hint, .goal]
+        if game.timeLeft != nil || game.movesLeft != nil { available.insert(.limit) }
+        if let next = TipEngine.next(trigger, config: session.config, player: session.player,
+                                     level: session.level, available: available) {
+            withAnimation { tip = next }
         }
     }
 }
 
+private struct ShopReasonItem: Identifiable {
+    let text: String
+    var id: String { text }
+}
+
 struct BoardView: View {
     let session: GameSession
+    var showDemo = false
     @State private var dragging = false
     @State private var lastIndex: Int?
     @Environment(\.colorScheme) private var scheme
@@ -233,11 +285,16 @@ struct BoardView: View {
                              hinted: session.isHinted(p.index),
                              shakeTrigger: session.wrongTick,
                              shaking: session.wrongIndex == p.index,
+                             hintTrigger: session.hintTick,
                              dark: scheme == .dark)
                         .position(x: (CGFloat(c) + 0.5) * cell, y: (CGFloat(r) + 0.5) * cell)
                         .transition(.asymmetric(
                             insertion: .offset(y: -cell * 1.5).combined(with: .opacity),
                             removal: .scale(scale: 0.2).combined(with: .opacity)))
+                }
+                if showDemo, let pair = session.demoPair {
+                    PairDemoHand(from: center(pair.0, cell: cell, cols: game.cols),
+                                 to: center(pair.1, cell: cell, cols: game.cols))
                 }
             }
             .frame(width: width, height: height)
@@ -262,6 +319,10 @@ struct BoardView: View {
         .accessibilityElement(children: .contain)
     }
 
+    private func center(_ i: Int, cell: CGFloat, cols: Int) -> CGPoint {
+        CGPoint(x: (CGFloat(i % cols) + 0.5) * cell, y: (CGFloat(i / cols) + 0.5) * cell)
+    }
+
     private func index(at p: CGPoint, cell: CGFloat, game: Game) -> Int? {
         let c = Int(p.x / cell), r = Int(p.y / cell)
         guard p.x >= 0, p.y >= 0, r < game.rows, c < game.cols else { return nil }
@@ -276,6 +337,7 @@ struct TileView: View {
     let hinted: Bool
     let shakeTrigger: Int
     let shaking: Bool
+    let hintTrigger: Int
     let dark: Bool
     @State private var pulse = false
 
@@ -293,6 +355,9 @@ struct TileView: View {
             .phaseAnimator([0.0, -6.0, 6.0, 0.0], trigger: shakeTrigger) { content, x in
                 content.offset(x: shaking ? x : 0)
             } animation: { _ in .linear(duration: 0.07) }
+            .phaseAnimator([1.0, 1.25, 1.0], trigger: hintTrigger) { content, s in
+                content.scaleEffect(hinted ? s : 1)
+            } animation: { _ in .spring(duration: 0.25, bounce: 0.5) }
             .accessibilityLabel("\(value)\(selected ? ", selected" : "")\(hinted ? ", hint" : "")")
             .accessibilityAddTraits(.isButton)
     }

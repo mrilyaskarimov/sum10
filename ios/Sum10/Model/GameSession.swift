@@ -22,7 +22,8 @@ final class GameSession {
 
     private(set) var game: Game
     var selected: Int?
-    private(set) var hintPair: (Int, Int)?
+    /// The paid hint, stored by tile id so it survives tiles falling. Cleared once either tile is used.
+    private var hintTileIds: (Int, Int)?
     private(set) var feedback: Feedback
     private(set) var outcome: Outcome?
     /// Bumped on a wrong pair so the view can shake that tile.
@@ -50,9 +51,27 @@ final class GameSession {
 
     var level: ResolvedLevel { game.level }
 
+    /// Board positions of the current hint, if it is still on the board and still a valid pair.
+    var hintPair: (Int, Int)? {
+        guard let ids = hintTileIds,
+              let a = game.grid.firstIndex(where: { $0?.id == ids.0 }),
+              let b = game.grid.firstIndex(where: { $0?.id == ids.1 }),
+              game.isValidPair(a, b) else { return nil }
+        return (a, b)
+    }
+
+    /// True while a paid hint is showing; tapping Hint again re-shows it for free.
+    var hintActive: Bool { hintPair != nil }
+
     func isHinted(_ i: Int) -> Bool {
         guard let h = hintPair else { return false }
         return h.0 == i || h.1 == i
+    }
+
+    /// A valid pair for the first-time "pair" demo (does not cost anything or change the board).
+    var demoPair: (Int, Int)? {
+        if game.level.goal.type == .clear { return game.solveClear()?.first }
+        return game.allMoves().first
     }
 
     /// Tap or drag-start on a tile.
@@ -63,6 +82,7 @@ final class GameSession {
             attempt(s, i)
         } else {
             selected = i
+            Haptics.select()
         }
     }
 
@@ -85,21 +105,38 @@ final class GameSession {
             return
         }
         selected = nil
-        hintPair = nil
+        if hintPair == nil { hintTileIds = nil }
         feedback = result.combo > 0 ? .combo(multiplier: result.multiplier, points: result.points) : .points(result.points)
         Haptics.match(combo: result.combo)
         finishIfNeeded()
     }
 
-    enum HintResult { case shown, notEnoughCoins, noMove }
+    enum HintResult { case shown, reshown, notEnoughCoins, noMove }
+
+    /// Bumped every time the hint is shown or re-shown, so the view can replay its animation.
+    private(set) var hintTick = 0
 
     func useHint() -> HintResult {
         guard game.status == .playing else { return .noMove }
-        guard player.coins >= config.economy.hintCostCoins else { return .notEnoughCoins }
-        guard let pair = game.hint() else { feedback = .info("No pair to show. Try Restart."); return .noMove }
+        // Already paid for and still on the board: show it again for free.
+        if hintActive {
+            hintTick += 1
+            selected = nil
+            feedback = .info("Here is your hint again. No extra coins.")
+            Haptics.hint()
+            return .reshown
+        }
+        guard player.coins >= config.economy.hintCostCoins else { Haptics.warning(); return .notEnoughCoins }
+        guard let pair = game.hint(), let a = game.grid[pair.0], let b = game.grid[pair.1] else {
+            feedback = .info("No pair to show. Try Restart.")
+            return .noMove
+        }
         _ = player.spend(config.economy.hintCostCoins)
-        hintPair = pair
+        hintTileIds = (a.id, b.id)
+        hintTick += 1
         selected = nil
+        feedback = .info("Pair the glowing tiles.")
+        Haptics.hint()
         return .shown
     }
 

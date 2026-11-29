@@ -5,7 +5,8 @@
     "welcomeBonusCoins": 50,
     "hintCostCoins": 10,
     "levelCompleteCoins": 5,
-    "rewardOnReplay": false
+    "rewardOnReplay": false,
+    "unlockLevelCoins": 50
   },
   "scoring": {
     "pointsPerMatch": 10,
@@ -23,6 +24,112 @@
     "operation": "sum",
     "timeLimitSec": null,
     "moveLimit": null
+  },
+  "monetization": {
+    "removeAdsProductId": "com.sum10game.app.removeads",
+    "removeAdsPriceFallback": "$1.99",
+    "parentalGate": true,
+    "ads": {
+      "enabled": true,
+      "firstInterstitialAfterLevel": 5,
+      "interstitialEveryNWins": 3,
+      "minSecondsBetweenInterstitials": 120,
+      "rewardedAdCoins": 20,
+      "childDirected": true,
+      "maxAdContentRating": "G",
+      "bannerOnMap": true,
+      "admob": {
+        "appId": "ca-app-pub-4305960980919030~4343138798",
+        "bannerUnitId": "ca-app-pub-4305960980919030/6829701338",
+        "interstitialUnitId": "ca-app-pub-3940256099942544/4411468910",
+        "rewardedUnitId": "ca-app-pub-3940256099942544/1712485313",
+        "useTestAdsInDebug": true
+      }
+    }
+  },
+  "feedback": {
+    "haptics": true
+  },
+  "tutorial": {
+    "tips": [
+      {
+        "id": "map-current",
+        "trigger": "mapOpen",
+        "anchor": "currentLevel",
+        "text": "This is your level. Tap it to play."
+      },
+      {
+        "id": "pair-demo",
+        "trigger": "levelStart",
+        "when": {
+          "level": 1
+        },
+        "anchor": "board",
+        "demo": "pair",
+        "text": "Tap two neighbours that make {target}."
+      },
+      {
+        "id": "combo",
+        "trigger": "firstMatch",
+        "anchor": "combo",
+        "text": "Make the next pair quickly to build a combo."
+      },
+      {
+        "id": "hint",
+        "trigger": "levelStart",
+        "when": {
+          "minLevel": 2
+        },
+        "anchor": "hint",
+        "text": "Stuck? A hint shows a pair for {hintCost} coins. Tapping it again is free."
+      },
+      {
+        "id": "timer",
+        "trigger": "levelStart",
+        "when": {
+          "timed": true
+        },
+        "anchor": "limit",
+        "text": "Beat the clock. Reach the goal before time runs out."
+      },
+      {
+        "id": "score",
+        "trigger": "levelStart",
+        "when": {
+          "goal": "score"
+        },
+        "anchor": "goal",
+        "text": "Reach this score to win. Combos help a lot."
+      },
+      {
+        "id": "moves",
+        "trigger": "levelStart",
+        "when": {
+          "moveLimit": true
+        },
+        "anchor": "limit",
+        "text": "You only have this many moves."
+      },
+      {
+        "id": "clear",
+        "trigger": "levelStart",
+        "when": {
+          "goal": "clear",
+          "minLevel": 2
+        },
+        "anchor": "board",
+        "text": "Clear every tile. Choose pairs so no tile is left alone."
+      },
+      {
+        "id": "unlock",
+        "trigger": "mapOpen",
+        "when": {
+          "minLevel": 3
+        },
+        "anchor": "nextLocked",
+        "text": "Stuck? Open the next level for {unlockCost} coins."
+      }
+    ]
   },
   "levels": [
     {
