@@ -52,7 +52,10 @@ extension View {
     func tipOverlay(_ tip: TipConfig?, text: String, onDismiss: @escaping () -> Void) -> some View {
         overlayPreferenceValue(TipAnchorKey.self) { anchors in
             GeometryReader { geo in
-                if let tip, let anchor = anchors[tip.anchor] {
+                // Only show when the target is fully on screen, so a tip can never dim a screen
+                // whose highlighted part is scrolled out of view.
+                if let tip, let anchor = anchors[tip.anchor],
+                   CGRect(origin: .zero, size: geo.size).contains(geo[anchor]) {
                     TipBubble(text: text, target: geo[anchor], container: geo.size, onDismiss: onDismiss)
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 }

@@ -28,13 +28,21 @@ struct LevelMapView: View {
                 GeometryReader { geo in
                     pathLine(width: geo.size.width, current: current)
                 }
-                .frame(height: rowHeight * CGFloat(levelIds.count) + 40)
-                .overlay(alignment: .topLeading) {
+                .frame(height: rowHeight * CGFloat(levelIds.count))
+                .overlay(alignment: .top) {
+                    // One fixed-height row per level, so each scroll id covers only its own row
+                    // (a bare .position view would fill the whole map and break scrollTo).
                     GeometryReader { geo in
-                        ForEach(Array(levelIds.enumerated()), id: \.element) { k, id in
-                            if let level = try? ResolvedLevel(config: config, levelId: id) {
-                                node(level, current: current, purchasable: purchasable)
-                                    .position(point(k, width: geo.size.width))
+                        VStack(spacing: 0) {
+                            ForEach(Array(levelIds.enumerated()), id: \.element) { k, id in
+                                Color.clear
+                                    .frame(height: rowHeight)
+                                    .overlay {
+                                        if let level = try? ResolvedLevel(config: config, levelId: id) {
+                                            node(level, current: current, purchasable: purchasable)
+                                                .position(x: point(k, width: geo.size.width).x, y: rowHeight / 2)
+                                        }
+                                    }
                                     .id(id)
                             }
                         }
@@ -47,8 +55,12 @@ struct LevelMapView: View {
             .background(Theme.background.ignoresSafeArea())
             .safeAreaInset(edge: .top) { header }
             .onAppear {
-                proxy.scrollTo(current, anchor: .center)
-                showMapTip()
+                Task {
+                    // Wait one layout pass so the rows exist before scrolling to the current level.
+                    try? await Task.sleep(for: .milliseconds(50))
+                    proxy.scrollTo(current, anchor: .center)
+                    showMapTip()
+                }
             }
             .onChange(of: playing == nil) { _, closed in
                 if closed {
@@ -118,7 +130,7 @@ struct LevelMapView: View {
     /// Node centre for the k-th level: rows go down, x swings left and right.
     private func point(_ k: Int, width: CGFloat) -> CGPoint {
         let amplitude = min(110, width / 2 - 56)
-        return CGPoint(x: width / 2 + amplitude * sin(Double(k) * 0.85), y: 40 + rowHeight * CGFloat(k))
+        return CGPoint(x: width / 2 + amplitude * sin(Double(k) * 0.85), y: rowHeight / 2 + rowHeight * CGFloat(k))
     }
 
     private func pathLine(width: CGFloat, current: Int) -> some View {
