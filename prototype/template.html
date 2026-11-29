@@ -118,7 +118,53 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .dev input, .dev select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); min-width: 0; }
 .dev .err { color: var(--bad); font-size: 13px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 500; z-index: 30; max-width: calc(100% - 32px); }
-@media (prefers-reduced-motion: reduce) { .tile, .progress div { transition: none; } .tile.hint .face, .tile.wrong .face { animation: none; } }
+/* Level path */
+.map-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 8px; display: flex; align-items: center; gap: 10px; }
+.map-top .who { flex: 1; min-width: 0; }
+.map-top .who b { display: block; font-size: 14px; }
+.map-top .who span { color: var(--muted); font-size: 12px; }
+.icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); display: grid; place-items: center; font-size: 18px; padding: 0; }
+.coins-btn { border: 0; background: none; padding: 0; }
+.path { position: relative; margin-top: 8px; }
+.path svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.path .trail { fill: none; stroke: var(--line); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 2 14; }
+.path .trail-done { fill: none; stroke: var(--good); stroke-opacity: .55; stroke-width: 8; stroke-linecap: round; }
+.node { position: absolute; transform: translate(-50%, -50%); width: 62px; height: 62px; border-radius: 50%; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; background: var(--accent); opacity: .85; box-shadow: 0 4px 10px rgba(0,0,0,.15); font-family: var(--display); }
+.node b { font-size: 22px; font-weight: 700; line-height: 1; }
+.node small { font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.node.done { background: var(--good); opacity: 1; }
+.node.current { width: 82px; height: 82px; opacity: 1; }
+.node.current b { font-size: 30px; }
+.node.current::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 6px solid var(--accent); opacity: .35; animation: ring 1.4s ease-out infinite; }
+.node.milestone { box-shadow: 0 0 0 4px var(--gold), 0 4px 10px rgba(0,0,0,.15); }
+.node.locked { background: var(--locked); color: var(--muted); box-shadow: none; opacity: 1; }
+.node.locked b { font-size: 12px; }
+.node .badge { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 10px/1 var(--body); color: var(--muted); background: var(--surface); border-radius: 99px; padding: 3px 7px; }
+.node .price { position: absolute; top: calc(100% - 6px); left: 50%; transform: translateX(-50%); display: flex; gap: 3px; align-items: center; white-space: nowrap; font: 700 11px/1 var(--body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--gold); border-radius: 99px; padding: 3px 7px; }
+.node .price .coin { width: 12px; height: 12px; }
+@keyframes ring { from { transform: scale(.95); opacity: .5; } to { transform: scale(1.15); opacity: 0; } }
+
+/* Tips */
+.tip-layer { position: fixed; inset: 0; z-index: 25; }
+.tip-dim { position: absolute; inset: 0; }
+.tip-ring { position: absolute; border: 3px solid var(--gold); border-radius: 16px; box-shadow: 0 0 0 9999px rgba(8, 20, 17, .3); pointer-events: none; }
+.tip-arrow { position: absolute; width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; transform: translateX(-50%); animation: bob .6s ease-in-out infinite alternate; pointer-events: none; }
+.tip-arrow.up { border-bottom: 20px solid var(--accent); }
+.tip-arrow.down { border-top: 20px solid var(--accent); }
+.tip-bubble { position: absolute; background: var(--accent); color: var(--accent-ink); border-radius: 18px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 12px; font-weight: 500; line-height: 1.4; box-sizing: border-box; }
+.tip-bubble button { align-self: flex-start; border: 0; border-radius: 99px; background: var(--accent-ink); color: var(--accent); font-weight: 700; padding: 6px 14px; }
+.hand { position: absolute; font-size: 40px; pointer-events: none; z-index: 3; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); transition: left .9s ease-in-out, top .9s ease-in-out; }
+@keyframes bob { from { translate: 0 0; } to { translate: 0 6px; } }
+
+/* Ads */
+.ad { position: fixed; inset: 0; z-index: 40; background: linear-gradient(135deg, var(--accent), var(--good)); color: #fff; display: grid; place-items: center; text-align: center; padding: 32px; }
+.ad h2 { font-size: 28px; }
+.ad p { opacity: .85; max-width: 30ch; }
+.ad .ad-close { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.35); color: #fff; font-weight: 700; }
+.shop-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.shop-row:first-of-type { border-top: 0; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (prefers-reduced-motion: reduce) { .tile, .progress div { transition: none; } .tile.hint .face, .tile.wrong .face, .node.current::before, .tip-arrow { animation: none; } .hand { transition: none; } }
 </style>
 
 <div class="app" id="app"></div>
@@ -135,8 +181,23 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} },
 };
 let config = store.get('sum10.config', null) || DEFAULT_CONFIG;
-let save = store.get('sum10.save', null) || { username: null, coins: 0, completed: {} };
+const NEW_SAVE = () => ({ username: null, coins: 0, completed: {}, purchased: [], seenTips: [], adsRemoved: false, haptics: true });
+let save = Object.assign(NEW_SAVE(), store.get('sum10.save', null) || {});
 const persist = () => store.set('sum10.save', save);
+const levelIds = () => config.levels.filter(l => l.id < 900).map(l => l.id).sort((a, b) => a - b);
+const isDone = id => !!save.completed[id] && !save.completed[id].unlockedOnly;
+const isUnlocked = id => id <= levelIds()[0] || isDone(id - 1) || save.purchased.includes(id) || (save.completed[id] && save.completed[id].unlockedOnly);
+const nextLocked = () => { const n = highestUnlocked() + 1; return levelIds().includes(n) ? n : null; };
+
+// Vibration. Works on Android browsers; iPhones ignore it (the iOS app uses real haptics).
+const haptic = {
+  ok: () => config.feedback && config.feedback.haptics && save.haptics && navigator.vibrate,
+  select() { if (this.ok()) navigator.vibrate(8); },
+  match() { if (this.ok()) navigator.vibrate(15); },
+  wrong() { if (this.ok()) navigator.vibrate([30, 40, 30]); },
+  hint() { if (this.ok()) navigator.vibrate([12, 30, 12]); },
+  win() { if (this.ok()) navigator.vibrate([20, 50, 40]); },
+};
 
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
@@ -156,7 +217,7 @@ function goalText(L) {
   if (L.moveLimit) t += ` in ${L.moveLimit} moves`;
   return t;
 }
-const highestUnlocked = () => { let n = 1; while (save.completed[n]) n++; return n; };
+const highestUnlocked = () => { const ids = levelIds(); let h = ids[0]; ids.forEach(id => { if (isUnlocked(id)) h = id; }); return h; };
 
 // ---------- Welcome ----------
 function showWelcome() {
@@ -193,43 +254,237 @@ function showWelcome() {
 // ---------- Map ----------
 function showMap() {
   stopLoop();
-  const cur = highestUnlocked();
-  const cells = config.levels.filter(l => l.id < 900).map(l => {
-    const L = safeResolve(l.id); if (!L) return '';
-    const done = !!save.completed[l.id], locked = l.id > cur;
-    const cls = ['lvl', done && 'done', l.id === cur && 'current', locked && 'locked', l.milestone && 'milestone'].filter(Boolean).join(' ');
-    const extra = L.timeLimitSec ? '⏱' : L.moveLimit ? '#' : '';
-    return `<button class="${cls}" data-level="${l.id}" ${locked ? 'disabled' : ''} aria-label="Level ${l.id}${locked ? ', locked' : ''}">
-      <b>${l.id}</b><small>${L.opSymbol}${L.target} ${GOAL_ICON[L.goal.type]}${extra}</small></button>`;
-  }).join('');
+  const cur = highestUnlocked(), buyable = nextLocked(), ids = levelIds();
+  const ROW = 104;
   $app.innerHTML = `
-    <div class="topbar"><span class="label">Hi, ${esc(save.username)}</span>${coinsChip()}</div>
-    <div class="map-head"><h2>Levels</h2><span style="color:var(--muted);font-size:13px">${Object.values(save.completed).filter(x => !x.unlockedOnly).length} of ${config.levels.filter(l => l.id < 900).length} complete</span></div>
-    <div class="legend"><span>◻ clear board</span><span>⇄ make pairs</span><span>★ reach score</span><span>⏱ timed</span><span># move limit</span></div>
-    <div class="levels">${cells}</div>
+    <div class="map-top">
+      <div class="who"><b>Hi, ${esc(save.username)}</b><span>${ids.filter(isDone).length} of ${ids.length} levels</span></div>
+      <button class="coins-btn" id="shopBtn" aria-label="Coin shop">${coinsChip()}</button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+    </div>
+    <div class="path" id="path" style="height:${ROW * ids.length + 40}px"></div>
     <div class="map-foot">
       <button class="btn small" id="devBtn">Edit config</button>
       <button class="btn small" id="unlockBtn">Unlock all (testing)</button>
       <button class="btn small" id="resetBtn">Reset progress</button>
     </div>`;
-  $app.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(+b.dataset.level)));
+  const path = document.getElementById('path');
+  const W = path.clientWidth, amp = Math.min(110, W / 2 - 56);
+  const pt = k => [W / 2 + amp * Math.sin(k * 0.85), 40 + ROW * k];
+  const curve = upto => ids.slice(0, upto + 1).map((_, k) => {
+    const [x, y] = pt(k);
+    if (!k) return `M${x},${y}`;
+    const [px, py] = pt(k - 1);
+    return `C${px},${py + ROW / 2} ${x},${y - ROW / 2} ${x},${y}`;
+  }).join(' ');
+  const curIdx = ids.indexOf(cur);
+  let html = `<svg aria-hidden="true"><path class="trail" d="${curve(ids.length - 1)}"/><path class="trail-done" d="${curve(curIdx)}"/></svg>`;
+  ids.forEach((id, k) => {
+    const L = safeResolve(id); if (!L) return;
+    const [x, y] = pt(k);
+    const unlocked = isUnlocked(id), done = isDone(id), current = id === cur;
+    const cls = ['node', done && 'done', current && 'current', !unlocked && 'locked', L.milestone && 'milestone'].filter(Boolean).join(' ');
+    const extra = L.timeLimitSec ? '⏱' : L.moveLimit ? '#' : '';
+    const inner = unlocked
+      ? `<b>${id}</b>${current ? '<small>PLAY</small>' : done ? '<small>✓</small>' : ''}<span class="badge">${L.opSymbol}${L.target} ${GOAL_ICON[L.goal.type]}${extra}</span>`
+      : `<span aria-hidden="true">🔒</span><b>${id}</b>${id === buyable ? `<span class="price"><span class="coin"></span>${config.economy.unlockLevelCoins}</span>` : ''}`;
+    const label = `Level ${id}, ${goalText(L)}${done ? ', done' : ''}${current ? ', current level' : ''}${!unlocked ? (id === buyable ? ', locked, open for ' + config.economy.unlockLevelCoins + ' coins' : ', locked') : ''}`;
+    html += `<button class="${cls}" style="left:${x}px;top:${y}px" data-level="${id}" aria-label="${label}">${inner}</button>`;
+  });
+  path.innerHTML = html;
+  path.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
+    const id = +b.dataset.level;
+    if (isUnlocked(id)) { haptic.select(); startLevel(id); }
+    else if (id === buyable) { haptic.select(); confirmUnlock(id); }
+    else { haptic.wrong(); toast(`Finish level ${cur} to get closer.`); }
+  }));
+  const curEl = path.querySelector(`[data-level="${cur}"]`);
+  if (curEl) curEl.scrollIntoView({ block: 'center' });
+  document.getElementById('shopBtn').onclick = () => showShop();
+  document.getElementById('settingsBtn').onclick = showSettings;
   document.getElementById('devBtn').onclick = showDev;
-  document.getElementById('unlockBtn').onclick = () => { config.levels.forEach(l => { if (!save.completed[l.id]) save.completed[l.id] = { score: 0, unlockedOnly: true }; }); persist(); showMap(); };
+  document.getElementById('unlockBtn').onclick = () => { save.purchased = levelIds(); persist(); showMap(); };
   document.getElementById('resetBtn').onclick = () => modal(`<h2>Reset progress?</h2><p>This clears your username, coins and finished levels on this device.</p>
     <div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" id="doReset">Reset</button></div>`, m => {
-      m.querySelector('#doReset').onclick = () => { store.del('sum10.save'); save = { username: null, coins: 0, completed: {} }; closeModal(); showWelcome(); };
+      m.querySelector('#doReset').onclick = () => { const keep = save.adsRemoved; store.del('sum10.save'); save = NEW_SAVE(); save.adsRemoved = keep; persist(); closeModal(); showWelcome(); };
     });
+  const anchors = { currentLevel: curEl };
+  if (buyable) anchors.nextLocked = path.querySelector(`[data-level="${buyable}"]`);
+  setTimeout(() => showTip('mapOpen', anchors, null, cur), 500);
+}
+
+function confirmUnlock(id) {
+  const cost = config.economy.unlockLevelCoins;
+  modal(`<h2>Open level ${id}?</h2><p>Skip ahead without finishing level ${id - 1}. You have ${save.coins} coins.</p>
+    <div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" id="doUnlock"><span class="coin"></span> Open for ${cost}</button></div>`, m => {
+    m.querySelector('#doUnlock').onclick = () => {
+      if (save.coins < cost) { haptic.wrong(); showShop(`Opening level ${id} costs ${cost} coins. You have ${save.coins}.`); return; }
+      save.coins -= cost; save.purchased.push(id); persist(); haptic.win(); closeModal(); showMap(); toast(`Level ${id} is open`);
+    };
+  });
+}
+
+// ---------- Coins, ads, purchases ----------
+const ads = { winsSince: 0, lastAt: 0 };
+const adCfg = () => config.monetization.ads;
+const adsActive = () => adCfg().enabled && !save.adsRemoved;
+
+// Stand-in for a real ad network. Same timing and flow, so the game can be tested end to end.
+function showAd(kind) {
+  return new Promise(resolve => {
+    let left = 5;
+    const el = document.createElement('div');
+    el.className = 'ad';
+    el.innerHTML = `<div><div class="label" style="color:#fff;opacity:.8">TEST AD</div><h2>${kind === 'rewarded' ? 'Watch to the end to earn coins' : 'Ad break'}</h2>
+      <p>Real, kid-safe ads appear here once the ad account is connected.</p></div><button class="ad-close" aria-label="Close ad">${left}</button>`;
+    document.body.appendChild(el);
+    const btn = el.querySelector('.ad-close');
+    const timer = setInterval(() => { left--; btn.textContent = left > 0 ? left : '✕'; if (left <= 0) clearInterval(timer); }, 1000);
+    btn.onclick = () => {
+      if (left > 0 && kind === 'interstitial') return;
+      clearInterval(timer); el.remove(); resolve(left <= 0);
+    };
+  });
+}
+
+async function maybeInterstitial(levelId) {
+  const a = adCfg();
+  if (!adsActive() || levelId < a.firstInterstitialAfterLevel) return;
+  ads.winsSince++;
+  if (ads.winsSince < Math.max(1, a.interstitialEveryNWins)) return;
+  if (ads.lastAt && (Date.now() - ads.lastAt) / 1000 < a.minSecondsBetweenInterstitials) return;
+  await showAd('interstitial');
+  ads.winsSince = 0; ads.lastAt = Date.now();
+}
+
+function parentalGate() {
+  return new Promise(resolve => {
+    const a = 11 + Math.floor(Math.random() * 9), b = 3 + Math.floor(Math.random() * 7);
+    modal(`<h2>Ask a grown-up</h2><p>To continue, type the answer:</p>
+      <div class="num" style="font-size:34px;font-weight:600">${a} × ${b} = ?</div>
+      <input id="gateAnswer" inputmode="numeric" autocomplete="off" style="font:inherit;font-size:22px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">
+      <div class="dev"><div class="err" id="gateErr"></div></div>
+      <div class="row"><button class="btn" id="gateCancel">Cancel</button><button class="btn primary" id="gateOk">Continue</button></div>`, m => {
+      m.querySelector('#gateCancel').onclick = () => { closeModal(); resolve(false); };
+      m.querySelector('#gateOk').onclick = () => {
+        if (+m.querySelector('#gateAnswer').value === a * b) { closeModal(); resolve(true); }
+        else { haptic.wrong(); m.querySelector('#gateErr').textContent = "That's not right. Try again."; }
+      };
+    }, true);
+  });
+}
+
+function showShop(reason, onClose) {
+  const a = adCfg(), m = config.monetization;
+  modal(`<h2>Coins</h2>${reason ? `<p>${esc(reason)}</p>` : ''}
+    <div class="reward" style="color:var(--ink)"><span class="coin"></span><span id="shopCoins">${save.coins}</span> coins</div>
+    <div>
+      ${a.enabled && a.rewardedAdCoins > 0 ? `<div class="shop-row"><span>Watch an ad for ${a.rewardedAdCoins} coins<br><small style="color:var(--muted)">Optional. You choose when to watch.</small></span><button class="btn small" id="watchAd">Watch</button></div>` : ''}
+      <div class="shop-row"><span>${save.adsRemoved ? 'Ads removed. Thank you!' : 'Remove ads forever'}</span>${save.adsRemoved ? '' : `<button class="btn small primary" id="buyNoAds">${m.removeAdsPriceFallback}</button>`}</div>
+      <div class="shop-row"><span>Restore purchases</span><button class="btn small" id="restore">Restore</button></div>
+    </div>
+    <p style="font-size:13px">In this web prototype purchases are simulated. The iOS app uses the App Store.</p>
+    <div class="row"><button class="btn" id="shopDone">Done</button></div>`, mm => {
+    mm.querySelector('#shopDone').onclick = () => { closeModal(); if (onClose) onClose(); else if (!game || game.status !== 'playing') showMap(); };
+    const w = mm.querySelector('#watchAd');
+    if (w) w.onclick = async () => {
+      if (await showAd('rewarded')) { save.coins += a.rewardedAdCoins; persist(); haptic.win(); toast(`+${a.rewardedAdCoins} coins`); }
+      showShop(reason, onClose);
+    };
+    const b = mm.querySelector('#buyNoAds');
+    if (b) b.onclick = async () => {
+      if (m.parentalGate && !(await parentalGate())) { showShop(reason, onClose); return; }
+      save.adsRemoved = true; persist(); haptic.win(); toast('Ads removed. Thank you!'); showShop(reason, onClose);
+    };
+    mm.querySelector('#restore').onclick = () => toast(save.adsRemoved ? 'Purchases restored.' : 'No purchases to restore.');
+  }, true);
+}
+
+function showSettings() {
+  modal(`<h2>Settings</h2>
+    <label class="switch"><span>Vibration</span><input type="checkbox" id="hapticsToggle" ${save.haptics ? 'checked' : ''}></label>
+    <div class="row"><button class="btn" id="tipsAgain">Show tips again</button></div>
+    <div class="row"><button class="btn primary" data-close>Done</button></div>`, m => {
+    m.querySelector('#hapticsToggle').onchange = e => { save.haptics = e.target.checked; persist(); haptic.select(); };
+    m.querySelector('#tipsAgain').onclick = () => { save.seenTips = []; persist(); closeModal(); showMap(); };
+  });
+}
+
+// ---------- First-time tips ----------
+let activeTip = null;
+function tipMatches(w, L, mapLevel) {
+  if (!w) return true;
+  const id = L ? L.id : mapLevel || 0;
+  if (w.level != null && w.level !== id) return false;
+  if (w.minLevel != null && id < w.minLevel) return false;
+  if (w.goal && (!L || L.goal.type !== w.goal)) return false;
+  if (w.timed != null && (!!(L && L.timeLimitSec)) !== w.timed) return false;
+  if (w.moveLimit != null && (!!(L && L.moveLimit)) !== w.moveLimit) return false;
+  return true;
+}
+function tipText(t, L) {
+  return t.text.replace('{target}', L ? L.target : '').replace('{hintCost}', config.economy.hintCostCoins).replace('{unlockCost}', config.economy.unlockLevelCoins);
+}
+function showTip(trigger, anchors, L, mapLevel, tries = 0) {
+  if (activeTip || !config.tutorial) return;
+  if (!Object.values(anchors).some(el => el && el.isConnected)) return;   // screen changed
+  // Wait for an open dialog (welcome bonus, shop) to close first.
+  if (document.querySelector('.overlay, .ad')) { if (tries < 60) setTimeout(() => showTip(trigger, anchors, L, mapLevel, tries + 1), 500); return; }
+  const t = config.tutorial.tips.find(t => t.trigger === trigger && !save.seenTips.includes(t.id) && anchors[t.anchor] && tipMatches(t.when, L, mapLevel));
+  if (!t) return;
+  const target = anchors[t.anchor].getBoundingClientRect();
+  const layer = document.createElement('div');
+  layer.className = 'tip-layer';
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const below = target.bottom + 170 < vh;
+  const bw = Math.min(320, vw - 32), bx = Math.min(Math.max(target.left + target.width / 2 - bw / 2, 16), vw - 16 - bw);
+  const arrowY = below ? target.bottom + 12 : target.top - 32;
+  layer.innerHTML = `<div class="tip-dim"></div>
+    <div class="tip-ring" style="left:${target.left - 6}px;top:${target.top - 6}px;width:${target.width + 12}px;height:${target.height + 12}px"></div>
+    <div class="tip-arrow ${below ? 'up' : 'down'}" style="left:${target.left + target.width / 2}px;top:${arrowY}px"></div>
+    <div class="tip-bubble" role="dialog" aria-live="polite" style="width:${bw}px;left:${bx}px;${below ? `top:${arrowY + 24}px` : `bottom:${vh - arrowY + 4}px`}">
+      <div>${esc(tipText(t, L))}</div><button type="button">Got it</button></div>`;
+  document.body.appendChild(layer);
+  activeTip = t; paused = true;
+  let handTimer = null;
+  if (t.demo === 'pair' && game) {
+    const pair = game.level.goal.type === 'clear' ? (game.solveClear() || [])[0] : game.allMoves()[0];
+    const els = pair && pair.map(i => [...tileEls.values()].find(e => +e.dataset.index === i));
+    if (els && els[0] && els[1]) {
+      const hand = document.createElement('div');
+      hand.className = 'hand'; hand.textContent = '👆'; hand.setAttribute('aria-hidden', 'true');
+      layer.appendChild(hand);
+      const pos = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - 14, r.top + r.height / 2 - 6]; };
+      let atEnd = false;
+      const place = () => { const [x, y] = pos(els[atEnd ? 1 : 0]); hand.style.left = x + 'px'; hand.style.top = y + 'px'; atEnd = !atEnd; };
+      place(); handTimer = setInterval(place, 1100);
+    }
+  }
+  const close = () => {
+    clearInterval(handTimer); layer.remove(); activeTip = null;
+    save.seenTips.push(t.id); persist();
+    if (game && game.status === 'playing') { paused = false; lastTs = performance.now(); }
+    setTimeout(() => showTip(trigger, anchors, L, mapLevel), 300);
+  };
+  layer.querySelector('button').onclick = close;
+  layer.querySelector('.tip-dim').onclick = close;
 }
 function safeResolve(id) { try { return Sum10.resolveLevel(config, id); } catch (e) { return null; } }
 
 // ---------- Game ----------
-let game = null, raf = 0, lastTs = 0, selected = null, hintPair = null, tileEls = new Map(), dragging = false, paused = false;
+let game = null, raf = 0, lastTs = 0, selected = null, hintIds = null, tileEls = new Map(), dragging = false, paused = false;
+// The paid hint, kept by tile id so it survives tiles falling. Valid while both tiles are still a pair.
+function currentHint() {
+  if (!hintIds || !game) return null;
+  const a = game.grid.findIndex(t => t && t.id === hintIds[0]), b = game.grid.findIndex(t => t && t.id === hintIds[1]);
+  return a >= 0 && b >= 0 && game.isValidPair(a, b) ? [a, b] : null;
+}
 
 function startLevel(id) {
   closeModal();
   try { game = new Sum10.Game(config, id); }
   catch (e) { toast(e.message); return; }
-  selected = null; hintPair = null; tileEls = new Map(); paused = false;
+  selected = null; hintIds = null; tileEls = new Map(); paused = false; activeTip = null;
   const L = game.level;
   $app.innerHTML = `
     <div class="topbar"><button class="btn small" id="backBtn">← Levels</button><span class="label">Level ${L.id < 900 ? L.id : 'custom'}</span>${coinsChip()}</div>
@@ -248,7 +503,7 @@ function startLevel(id) {
     <div class="feedback" id="feedback">${L.opSymbol === '+' ? 'Find two neighbours that add up to ' + L.target : L.opSymbol === '×' ? 'Find two neighbours that multiply to ' + L.target : 'Find two neighbours ' + L.target + ' apart'}</div>
     <div class="actions">
       <button class="btn" id="restartBtn">Restart</button>
-      <button class="btn" id="hintBtn">Hint <span class="cost"><span class="coin"></span>${config.economy.hintCostCoins}</span></button>
+      <button class="btn" id="hintBtn"></button>
     </div>`;
   document.getElementById('backBtn').onclick = showMap;
   document.getElementById('restartBtn').onclick = () => startLevel(id);
@@ -261,6 +516,13 @@ function startLevel(id) {
   renderHud();
   lastTs = performance.now();
   stopLoop(); raf = requestAnimationFrame(loop);
+  setTimeout(() => showTip('levelStart', gameAnchors(), game.level), 350);
+}
+
+function gameAnchors() {
+  const a = { board: document.getElementById('board'), combo: document.getElementById('mult'), hint: document.getElementById('hintBtn'), goal: document.querySelector('.goal-card') };
+  if (game.level.timeLimitSec || game.level.moveLimit) a.limit = document.getElementById('limit');
+  return a;
 }
 
 function loop(ts) {
@@ -298,7 +560,8 @@ function renderBoard(initial) {
     el.style.left = (c * w) + '%';
     el.style.top = (r * h) + '%';
     el.classList.toggle('sel', selected === i);
-    el.classList.toggle('hint', !!hintPair && hintPair.includes(i));
+    const hp = currentHint();
+    el.classList.toggle('hint', !!hp && hp.includes(i));
   });
   for (const [id, el] of tileEls) if (!alive.has(id)) {
     tileEls.delete(id); delete el.dataset.index; el.classList.add('gone'); setTimeout(() => el.remove(), 220);
@@ -312,6 +575,10 @@ function renderHud() {
   const p = game.goalProgress();
   document.getElementById('prog').style.width = Math.min(100, 100 * p.current / p.total) + '%';
   const cc = document.getElementById('coinCount'); if (cc) cc.textContent = save.coins;
+  const hb = document.getElementById('hintBtn');
+  if (hb) hb.innerHTML = currentHint()
+    ? `💡 Show again <span class="cost">free</span>`
+    : `💡 Hint <span class="cost"><span class="coin"></span>${config.economy.hintCostCoins}</span>`;
   renderLimit();
 }
 function renderLimit() {
@@ -329,7 +596,7 @@ function onPointerDown(e) {
   if (game.status !== 'playing') return;
   const i = tileIndexAt(e.clientX, e.clientY); if (i == null) return;
   dragging = true;
-  if (selected == null || selected === i) { selected = selected === i ? null : i; renderBoard(); return; }
+  if (selected == null || selected === i) { selected = selected === i ? null : i; if (selected != null) haptic.select(); renderBoard(); return; }
   attempt(selected, i);
 }
 function onPointerMove(e) {
@@ -346,9 +613,13 @@ function attempt(a, b) {
     if (el) { el.classList.remove('wrong'); el.getBoundingClientRect(); el.classList.add('wrong'); }
     const va = game.grid[a].v, vb = game.grid[b].v;
     fb.className = 'feedback'; fb.textContent = `${va} ${game.level.opSymbol} ${vb} = ${game.level.opFn(va, vb)}, not ${game.level.target}`;
+    haptic.wrong();
     selected = b; renderBoard(); renderHud(); return;
   }
-  selected = null; hintPair = null;
+  selected = null;
+  if (!currentHint()) hintIds = null;
+  haptic.match();
+  if (game.matches === 1) setTimeout(() => showTip('firstMatch', gameAnchors(), game.level), 400);
   if (res.combo > 0) { fb.className = 'feedback combo'; fb.textContent = `Combo ×${res.multiplier}! +${res.points}`; }
   else { fb.className = 'feedback'; fb.textContent = `+${res.points}`; }
   renderBoard(); renderHud();
@@ -357,16 +628,27 @@ function attempt(a, b) {
 
 function useHint() {
   if (game.status !== 'playing') return;
+  const fb = document.getElementById('feedback');
+  // Already paid for and still on the board: show it again for free.
+  const h = currentHint();
+  if (h) {
+    selected = null; haptic.hint();
+    fb.className = 'feedback'; fb.textContent = 'Here is your hint again. No extra coins.';
+    tileEls.forEach(el => { if (h.includes(+el.dataset.index)) { el.classList.remove('hint'); el.getBoundingClientRect(); el.classList.add('hint'); } });
+    renderBoard(); return;
+  }
   const cost = config.economy.hintCostCoins;
   if (save.coins < cost) {
-    modal(`<h2>Not enough coins</h2><p>A hint costs ${cost} coins and you have ${save.coins}. In the real app this is where the coin shop opens (in-app purchase).</p>
-      <div class="row"><button class="btn primary" data-close>OK</button></div>`);
+    haptic.wrong(); paused = true;
+    showShop(`A hint costs ${cost} coins and you have ${save.coins}.`, () => { paused = false; lastTs = performance.now(); renderHud(); });
     return;
   }
   const pair = game.hint();
   if (!pair) { toast('No pair to show. Try Restart.'); return; }
   save.coins -= cost; persist();
-  hintPair = pair; selected = null;
+  hintIds = [game.grid[pair[0]].id, game.grid[pair[1]].id]; selected = null;
+  haptic.hint();
+  fb.className = 'feedback'; fb.textContent = 'Pair the glowing tiles.';
   renderBoard(); renderHud();
 }
 
@@ -380,7 +662,8 @@ function endLevel() {
     save.coins += reward;
     if (L.id < 900) save.completed[L.id] = { score: Math.max(game.score, (save.completed[L.id] || {}).score || 0) };
     persist();
-  }
+    haptic.win();
+  } else haptic.wrong();
   renderHud();
   const reasons = { time: 'Time ran out.', moves: 'You ran out of moves.', stuck: 'The remaining tiles can no longer all be paired.' };
   const hasNext = won && config.levels.some(l => l.id === L.id + 1) && L.id < 900;
@@ -392,8 +675,10 @@ function endLevel() {
     : `<h2>Not this time</h2><p>${reasons[game.lostReason] || ''} ${goalText(L)}.</p>
        <div class="row"><button class="btn" id="mapBtn">Levels</button><button class="btn primary" id="retryBtn">Try again</button></div>`,
     m => {
-      m.querySelector('#mapBtn').onclick = () => { closeModal(); showMap(); };
-      const n = m.querySelector('#nextBtn'); if (n) n.onclick = () => startLevel(L.id + 1);
+      // Between levels is the only place a full-screen ad may appear (never during play).
+      const between = async next => { closeModal(); if (won && L.id < 900) await maybeInterstitial(L.id); next(); };
+      m.querySelector('#mapBtn').onclick = () => between(showMap);
+      const n = m.querySelector('#nextBtn'); if (n) n.onclick = () => between(() => startLevel(L.id + 1));
       const r = m.querySelector('#retryBtn'); if (r) r.onclick = () => startLevel(L.id);
     }, true);
 }

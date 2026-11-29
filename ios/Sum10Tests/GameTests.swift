@@ -166,7 +166,7 @@ final class GameTests: XCTestCase {
         let name = "sum10.tests.oldsave"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defaults.removePersistentDomain(forName: name)
-        let old = #"{"username":"ilyas","coins":75,"welcomeBonusGranted":true,"bestScores":[1,30]}"#
+        let old = #"{"username":"ilyas","coins":75,"welcomeBonusGranted":true,"bestScores":{"1":30}}"#
         defaults.set(Data(old.utf8), forKey: "sum10.save.v1")
         let store = PlayerStore(defaults: defaults)
         XCTAssertEqual(store.username, "ilyas")
