@@ -51,5 +51,7 @@ schemes:
       targets:
         Sum10: all
         Sum10Tests: [test]
+    run:
+      storeKitConfiguration: Sum10/Resources/Sum10.storekit   # test purchases in the simulator, no App Store account needed
     test:
       targets: [Sum10Tests]

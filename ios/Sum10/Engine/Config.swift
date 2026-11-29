@@ -8,7 +8,67 @@ struct GameConfig: Codable, Equatable {
     var scoring: Scoring
     var rules: Rules
     var levelDefaults: LevelDefaults?
+    var monetization: Monetization
+    var feedback: FeedbackSettings
+    var tutorial: Tutorial
     var levels: [LevelConfig]
+}
+
+struct Monetization: Codable, Equatable {
+    var removeAdsProductId: String
+    var removeAdsPriceFallback: String
+    var parentalGate: Bool
+    var ads: AdSettings
+}
+
+struct AdSettings: Codable, Equatable {
+    var enabled: Bool
+    var firstInterstitialAfterLevel: Int
+    var interstitialEveryNWins: Int
+    var minSecondsBetweenInterstitials: Double
+    var rewardedAdCoins: Int
+    var childDirected: Bool
+    var maxAdContentRating: String
+}
+
+struct FeedbackSettings: Codable, Equatable {
+    var haptics: Bool
+}
+
+struct Tutorial: Codable, Equatable {
+    var tips: [TipConfig]
+}
+
+enum TipTrigger: String, Codable {
+    case mapOpen
+    case levelStart
+    case firstMatch
+}
+
+enum TipAnchor: String, Codable, Hashable {
+    case currentLevel
+    case nextLocked
+    case board
+    case combo
+    case hint
+    case limit
+    case goal
+}
+
+struct TipConfig: Codable, Equatable, Identifiable {
+    struct When: Codable, Equatable {
+        var level: Int?
+        var minLevel: Int?
+        var goal: GoalType?
+        var timed: Bool?
+        var moveLimit: Bool?
+    }
+    var id: String
+    var trigger: TipTrigger
+    var when: When?
+    var anchor: TipAnchor
+    var demo: String?
+    var text: String
 }
 
 struct Economy: Codable, Equatable {
@@ -17,6 +77,7 @@ struct Economy: Codable, Equatable {
     var hintCostCoins: Int
     var levelCompleteCoins: Int
     var rewardOnReplay: Bool
+    var unlockLevelCoins: Int
 }
 
 struct Scoring: Codable, Equatable {

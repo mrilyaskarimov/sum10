@@ -1,84 +1,305 @@
 import SwiftUI
 
+/// Levels as a winding path from 1 to 50. Finished levels can be replayed, the current level pulses,
+/// later levels are locked. The next locked level can be opened with coins.
 struct LevelMapView: View {
     let config: GameConfig
     let player: PlayerStore
+    @Environment(StoreManager.self) private var store
+    @Environment(AdManager.self) private var ads
     @State private var playing: PlayRequest?
-    @State private var confirmReset = false
+    @State private var unlockCandidate: Int?
+    @State private var shopReason: ShopReason?
+    @State private var showSettings = false
+    @State private var lockedNote: String?
+    @State private var tip: TipConfig?
 
-    struct PlayRequest: Identifiable, Hashable {
-        let levelId: Int
-        var id: Int { levelId }
-    }
+    struct PlayRequest: Identifiable { let levelId: Int; var id: Int { levelId } }
+    struct ShopReason: Identifiable { let text: String?; var id: String { text ?? "" } }
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 5)
+    private let rowHeight: CGFloat = 104
+    private var levelIds: [Int] { config.levels.map(\.id).sorted() }
 
     var body: some View {
         let current = player.highestUnlocked(in: config)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Levels").font(Theme.display(28))
-                    Text("\(player.completedCount) of \(config.levels.count) complete")
-                        .font(.footnote).foregroundStyle(.secondary)
+        let purchasable = player.nextLockedLevel(in: config)
+        ScrollViewReader { proxy in
+            ScrollView {
+                GeometryReader { geo in
+                    pathLine(width: geo.size.width, current: current)
                 }
-                legend
-                LazyVGrid(columns: columns, spacing: 8) {
-                    ForEach(config.levels) { raw in
-                        if let level = try? ResolvedLevel(config: config, levelId: raw.id) {
-                            LevelCell(level: level,
-                                      done: player.isCompleted(raw.id),
-                                      current: raw.id == current,
-                                      locked: raw.id > current) {
-                                playing = PlayRequest(levelId: raw.id)
+                .frame(height: rowHeight * CGFloat(levelIds.count) + 40)
+                .overlay(alignment: .topLeading) {
+                    GeometryReader { geo in
+                        ForEach(Array(levelIds.enumerated()), id: \.element) { k, id in
+                            if let level = try? ResolvedLevel(config: config, levelId: id) {
+                                node(level, current: current, purchasable: purchasable)
+                                    .position(point(k, width: geo.size.width))
+                                    .id(id)
                             }
                         }
                     }
                 }
-                #if DEBUG
-                Button("Reset progress (testing)", role: .destructive) { confirmReset = true }
-                    .font(.footnote)
-                    .padding(.top, 8)
-                #endif
+                .padding(.vertical, 24)
+                .frame(maxWidth: 460)
+                .frame(maxWidth: .infinity)
             }
-            .padding(16)
-            .frame(maxWidth: 460)
-            .frame(maxWidth: .infinity)
+            .background(Theme.background.ignoresSafeArea())
+            .safeAreaInset(edge: .top) { header }
+            .onAppear {
+                proxy.scrollTo(current, anchor: .center)
+                showMapTip()
+            }
+            .onChange(of: playing == nil) { _, closed in
+                if closed {
+                    withAnimation { proxy.scrollTo(player.highestUnlocked(in: config), anchor: .center) }
+                    showMapTip()
+                }
+            }
         }
-        .background(Theme.background.ignoresSafeArea())
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Text("Hi, \(player.username ?? "")").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+        .tipOverlay(tip, text: tip.map { TipEngine.text($0, config: config, level: nil) } ?? "") {
+            if let t = tip { player.markTipSeen(t.id) }
+            withAnimation { tip = nil }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .overlay(alignment: .bottom) {
+            if let note = lockedNote {
+                Text(note)
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(.regularMaterial, in: Capsule())
+                    .padding(.bottom, 24)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            ToolbarItem(placement: .topBarTrailing) { CoinsChip(coins: player.coins) }
         }
         .fullScreenCover(item: $playing) { req in
             GameScreen(config: config, player: player, startLevel: req.levelId)
+                .environment(store)
+                .environment(ads)
         }
-        .confirmationDialog("Reset progress?", isPresented: $confirmReset) {
-            Button("Reset", role: .destructive) { player.reset() }
+        .sheet(item: $shopReason) { r in
+            ShopSheet(config: config, player: player, store: store, ads: ads, reason: r.text).adHost()
+        }
+        .sheet(isPresented: $showSettings) { SettingsSheet(player: player, store: store) }
+        .alert("Open level \(unlockCandidate ?? 0)?",
+               isPresented: Binding(get: { unlockCandidate != nil }, set: { if !$0 { unlockCandidate = nil } })) {
+            Button("Open for \(config.economy.unlockLevelCoins) coins") { buyUnlock() }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This clears your username, coins and finished levels on this device.")
+            Text("Skip ahead without finishing level \((unlockCandidate ?? 1) - 1). You have \(player.coins) coins.")
         }
     }
 
-    private var legend: some View {
-        HStack(spacing: 14) {
-            Label("clear", systemImage: "square.dashed")
-            Label("pairs", systemImage: "arrow.left.arrow.right")
-            Label("score", systemImage: "star")
-            Label("timed", systemImage: "timer")
-            Label("moves", systemImage: "number")
+    // MARK: Header
+
+    private var header: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Hi, \(player.username ?? "")").font(.subheadline.weight(.semibold))
+                Text("\(player.completedCount) of \(levelIds.count) levels").font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button { shopReason = ShopReason(text: nil) } label: { CoinsChip(coins: player.coins) }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the coin shop")
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape.fill").font(.title3).frame(width: 40, height: 40)
+                    .background(Theme.surface, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Settings")
         }
-        .labelStyle(CompactLabel())
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    // MARK: Path
+
+    /// Node centre for the k-th level: rows go down, x swings left and right.
+    private func point(_ k: Int, width: CGFloat) -> CGPoint {
+        let amplitude = min(110, width / 2 - 56)
+        return CGPoint(x: width / 2 + amplitude * sin(Double(k) * 0.85), y: 40 + rowHeight * CGFloat(k))
+    }
+
+    private func pathLine(width: CGFloat, current: Int) -> some View {
+        let currentIndex = levelIds.firstIndex(of: current) ?? 0
+        func curve(_ range: ClosedRange<Int>) -> Path {
+            Path { p in
+                guard range.lowerBound < levelIds.count else { return }
+                p.move(to: point(range.lowerBound, width: width))
+                for k in range.dropFirst() where k < levelIds.count {
+                    let a = point(k - 1, width: width), b = point(k, width: width)
+                    p.addCurve(to: b, control1: CGPoint(x: a.x, y: a.y + rowHeight / 2), control2: CGPoint(x: b.x, y: b.y - rowHeight / 2))
+                }
+            }
+        }
+        return ZStack {
+            curve(0...max(0, levelIds.count - 1))
+                .stroke(Theme.line, style: StrokeStyle(lineWidth: 8, lineCap: .round, dash: [2, 14]))
+            curve(0...currentIndex)
+                .stroke(Theme.good.opacity(0.55), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+        }
+    }
+
+    @ViewBuilder
+    private func node(_ level: ResolvedLevel, current: Int, purchasable: Int?) -> some View {
+        let unlocked = player.isUnlocked(level.id, in: config)
+        let done = player.isCompleted(level.id)
+        let isCurrent = level.id == current
+        LevelNode(level: level, done: done, isCurrent: isCurrent, unlocked: unlocked,
+                  purchasable: level.id == purchasable, unlockCost: config.economy.unlockLevelCoins,
+                  best: player.bestScore(level.id)) {
+            tap(level.id, unlocked: unlocked, purchasable: level.id == purchasable)
+        }
+        .modifier(OptionalTipAnchor(anchor: isCurrent ? .currentLevel : (level.id == purchasable ? .nextLocked : nil)))
+    }
+
+    private func tap(_ id: Int, unlocked: Bool, purchasable: Bool) {
+        if unlocked {
+            Haptics.select()
+            playing = PlayRequest(levelId: id)
+        } else if purchasable {
+            Haptics.select()
+            unlockCandidate = id
+        } else {
+            Haptics.warning()
+            let prev = player.highestUnlocked(in: config)
+            withAnimation { lockedNote = "Finish level \(prev) to get closer." }
+            Task { try? await Task.sleep(for: .seconds(2)); withAnimation { lockedNote = nil } }
+        }
+    }
+
+    private func buyUnlock() {
+        guard let id = unlockCandidate else { return }
+        switch player.unlock(id, config: config) {
+        case .unlocked:
+            Haptics.unlock()
+        case .notEnoughCoins:
+            Haptics.warning()
+            shopReason = ShopReason(text: "Opening level \(id) costs \(config.economy.unlockLevelCoins) coins. You have \(player.coins).")
+        case .notAllowed:
+            break
+        }
+        unlockCandidate = nil
+    }
+
+    private func showMapTip() {
+        guard playing == nil, tip == nil else { return }
+        var available: Set<TipAnchor> = [.currentLevel]
+        if player.nextLockedLevel(in: config) != nil { available.insert(.nextLocked) }
+        let next = TipEngine.next(.mapOpen, config: config, player: player,
+                                  mapLevel: player.highestUnlocked(in: config), available: available)
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))   // let the scroll settle first
+            withAnimation { tip = next }
+        }
     }
 }
 
-private struct CompactLabel: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 3) { configuration.icon; configuration.title }
+private struct OptionalTipAnchor: ViewModifier {
+    let anchor: TipAnchor?
+    func body(content: Content) -> some View {
+        if let anchor { content.tipAnchor(anchor) } else { content }
+    }
+}
+
+private struct LevelNode: View {
+    let level: ResolvedLevel
+    let done: Bool
+    let isCurrent: Bool
+    let unlocked: Bool
+    let purchasable: Bool
+    let unlockCost: Int
+    let best: Int?
+    let action: () -> Void
+    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var size: CGFloat { isCurrent ? 82 : (level.milestone ? 70 : 62) }
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                if isCurrent {
+                    Circle().stroke(Theme.accent.opacity(0.35), lineWidth: 6)
+                        .frame(width: size + 18, height: size + 18)
+                        .scaleEffect(pulse ? 1.12 : 0.96)
+                        .opacity(pulse ? 0 : 1)
+                }
+                Circle()
+                    .fill(fill)
+                    .frame(width: size, height: size)
+                    .overlay(Circle().stroke(level.milestone ? Theme.gold : .clear, lineWidth: 4))
+                    .shadow(color: .black.opacity(unlocked ? 0.15 : 0), radius: 6, y: 4)
+                VStack(spacing: 0) {
+                    if unlocked {
+                        Text("\(level.id)").font(Theme.display(isCurrent ? 30 : 24, .bold))
+                        if isCurrent { Text("PLAY").font(.system(size: 10, weight: .heavy)).tracking(1) }
+                        else if done { Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)) }
+                    } else {
+                        Image(systemName: "lock.fill").font(.system(size: 18, weight: .bold))
+                        Text("\(level.id)").font(.system(size: 12, weight: .bold))
+                    }
+                }
+                .foregroundStyle(unlocked ? Color.white : Color.secondary)
+            }
+            .frame(width: size + 20, height: size + 20)
+            .overlay(alignment: .bottom) {
+                if purchasable {
+                    HStack(spacing: 3) { CoinIcon(size: 12); Text("\(unlockCost)").font(.caption2.weight(.bold)) }
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(Theme.surface, in: Capsule())
+                        .overlay(Capsule().stroke(Theme.gold, lineWidth: 1.5))
+                        .offset(y: 8)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if unlocked {
+                    LevelBadge(level: level)
+                        .offset(y: 12)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .onAppear {
+            guard isCurrent, !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { pulse = true }
+        }
+        .accessibilityLabel(accessibility)
+    }
+
+    private var fill: Color {
+        if isCurrent { return Theme.accent }
+        if done { return Theme.good }
+        if unlocked { return Theme.accent.opacity(0.7) }
+        return Theme.board
+    }
+
+    private var accessibility: String {
+        var s = "Level \(level.id), \(goalText(level))"
+        if done { s += ", done" + (best.map { ", best score \($0)" } ?? "") }
+        if isCurrent { s += ", current level" }
+        if !unlocked { s += purchasable ? ", locked, open for \(unlockCost) coins" : ", locked" }
+        return s
+    }
+}
+
+/// Small chip next to a node: operation and target, plus the goal and limit icons.
+private struct LevelBadge: View {
+    let level: ResolvedLevel
+    var body: some View {
+        HStack(spacing: 3) {
+            Text("\(level.operation.symbol)\(level.target)")
+            Image(systemName: level.goal.type.systemImage)
+            if level.timeLimitSec != nil { Image(systemName: "timer") }
+            else if level.moveLimit != nil { Image(systemName: "number") }
+        }
+        .font(.system(size: 10, weight: .semibold))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 6).padding(.vertical, 3)
+        .background(Theme.surface.opacity(0.9), in: Capsule())
+        .fixedSize()
+        .accessibilityHidden(true)
     }
 }
 
@@ -89,48 +310,5 @@ extension GoalType {
         case .matches: return "arrow.left.arrow.right"
         case .score: return "star"
         }
-    }
-}
-
-private struct LevelCell: View {
-    let level: ResolvedLevel
-    let done: Bool
-    let current: Bool
-    let locked: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Text("\(level.id)")
-                    .font(Theme.display(20))
-                    .underline(level.milestone, color: Theme.gold)
-                HStack(spacing: 2) {
-                    Text("\(level.operation.symbol)\(level.target)")
-                    Image(systemName: level.goal.type.systemImage)
-                    if level.timeLimitSec != nil { Image(systemName: "timer") }
-                    else if level.moveLimit != nil { Image(systemName: "number") }
-                }
-                .font(.system(size: 9, weight: .medium))
-                .opacity(0.8)
-            }
-            .frame(maxWidth: .infinity)
-            .aspectRatio(1, contentMode: .fit)
-            .foregroundStyle(current ? Color.white : (locked ? Color.secondary : Color.primary))
-            .background(background, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(done ? Theme.good : (locked ? .clear : Theme.line), lineWidth: 1.5))
-            .overlay(alignment: .topTrailing) {
-                if done { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.good).padding(5) }
-            }
-        }
-        .buttonStyle(.plain)
-        .disabled(locked)
-        .accessibilityLabel("Level \(level.id), \(goalText(level))\(locked ? ", locked" : "")\(done ? ", done" : "")")
-    }
-
-    private var background: Color {
-        if current { return Theme.accent }
-        if locked { return Theme.board }
-        return Theme.surface
     }
 }
