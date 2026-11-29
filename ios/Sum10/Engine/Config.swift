@@ -29,6 +29,16 @@ struct AdSettings: Codable, Equatable {
     var rewardedAdCoins: Int
     var childDirected: Bool
     var maxAdContentRating: String
+    var bannerOnMap: Bool
+    var admob: AdMobSettings
+}
+
+struct AdMobSettings: Codable, Equatable {
+    var appId: String
+    var bannerUnitId: String
+    var interstitialUnitId: String
+    var rewardedUnitId: String
+    var useTestAdsInDebug: Bool
 }
 
 struct FeedbackSettings: Codable, Equatable {

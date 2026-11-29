@@ -83,14 +83,15 @@ private struct TipBubble: View {
 
         ZStack(alignment: .topLeading) {
             // Light dim with a highlight ring around the target. Tap anywhere to close.
-            Color.black.opacity(0.28)
-                .reverseMask {
-                    RoundedRectangle(cornerRadius: 16)
-                        .frame(width: target.width + 12, height: target.height + 12)
-                        .position(x: target.midX, y: target.midY)
-                }
-                .ignoresSafeArea()
-                .onTapGesture(perform: onDismiss)
+            // Even-odd fill: a big rectangle with a rounded hole over the target, drawn in the same
+            // coordinate space as the target so the hole always lines up with the gold outline.
+            Path { p in
+                p.addRect(CGRect(x: -400, y: -400, width: container.width + 800, height: container.height + 800))
+                p.addRoundedRect(in: target.insetBy(dx: -6, dy: -6), cornerSize: CGSize(width: 16, height: 16))
+            }
+            .fill(Color.black.opacity(0.28), style: FillStyle(eoFill: true))
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onDismiss)
 
             RoundedRectangle(cornerRadius: 16)
                 .stroke(Theme.gold, lineWidth: 3)
@@ -128,16 +129,6 @@ private struct TipBubble: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
-    }
-}
-
-private extension View {
-    func reverseMask<Mask: View>(@ViewBuilder _ mask: () -> Mask) -> some View {
-        self.mask {
-            Rectangle()
-                .overlay(mask().blendMode(.destinationOut))
-                .compositingGroup()
-        }
     }
 }
 

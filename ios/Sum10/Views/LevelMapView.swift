@@ -54,6 +54,14 @@ struct LevelMapView: View {
             }
             .background(Theme.background.ignoresSafeArea())
             .safeAreaInset(edge: .top) { header }
+            .safeAreaInset(edge: .bottom) {
+                if ads.showBannerOnMap {
+                    AdMobBanner(unitId: ads.bannerUnitId)
+                        .frame(width: 320, height: 50)
+                        .frame(maxWidth: .infinity)
+                        .background(.bar)
+                }
+            }
             .onAppear {
                 Task {
                     // Wait one layout pass so the rows exist before scrolling to the current level.

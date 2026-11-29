@@ -43,6 +43,15 @@ const SETTINGS = {
       rewardedAdCoins: 20,            // "Watch an ad for coins"
       childDirected: true,            // ad network setting: treat as child-directed, no personalised ads
       maxAdContentRating: 'G',
+      bannerOnMap: true,              // small banner at the bottom of the level map only, never during play
+      admob: {
+        // The App ID also goes in ios/project.yml (Info.plist GADApplicationIdentifier).
+        appId: 'ca-app-pub-4305960980919030~4343138798',
+        bannerUnitId: 'ca-app-pub-4305960980919030/6829701338',
+        interstitialUnitId: 'ca-app-pub-3940256099942544/4411468910',  // TEST unit, replace with the real one
+        rewardedUnitId: 'ca-app-pub-3940256099942544/1712485313',      // TEST unit, replace with the real one
+        useTestAdsInDebug: true,      // debug builds always show Google test ads (never click your own live ads)
+      },
     },
   },
   feedback: { haptics: true },

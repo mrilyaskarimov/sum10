@@ -112,6 +112,9 @@ struct ShopSheet: View {
                                 if await ads.watchRewarded() {
                                     Haptics.win()
                                     message = "+\(ads.rewardedCoins) coins added."
+                                } else if ads.noAdAvailable {
+                                    ads.noAdAvailable = false
+                                    message = "No ad is ready right now. Please try again in a minute."
                                 }
                             }
                         } label: {

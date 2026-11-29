@@ -23,7 +23,10 @@ struct Sum10App: App {
                 .environment(store)
                 .environment(ads)
                 .tint(Theme.accent)
-                .task { await store.start() }
+                .task {
+                    await store.start()
+                    if !player.adsRemoved { ads.start() }
+                }
         }
     }
 }
