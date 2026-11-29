@@ -11,6 +11,7 @@ struct LevelMapView: View {
     @State private var unlockCandidate: Int?
     @State private var shopReason: ShopReason?
     @State private var showSettings = false
+    @State private var showHelp = false
     @State private var lockedNote: String?
     @State private var tip: TipConfig?
 
@@ -43,16 +44,27 @@ struct LevelMapView: View {
                                                 .position(x: point(k, width: geo.size.width).x, y: rowHeight / 2)
                                         }
                                     }
+                                    .overlay(alignment: point(k, width: geo.size.width).x > geo.size.width / 2 ? .topLeading : .topTrailing) {
+                                        if let chapter = config.chapters.first(where: { $0.firstLevel == id }) {
+                                            ChapterBanner(number: (config.chapters.firstIndex(of: chapter) ?? 0) + 1, name: chapter.name)
+                                                .padding(.horizontal, 12)
+                                                .offset(y: -6)
+                                        }
+                                    }
                                     .id(id)
                             }
                         }
                     }
                 }
-                .padding(.vertical, 24)
                 .frame(maxWidth: 460)
                 .frame(maxWidth: .infinity)
+                .padding(.top, 20)
+                .background(alignment: .bottom) {
+                    MapBackground(chapters: config.chapters, levelIds: levelIds, rowHeight: rowHeight)
+                        .frame(height: rowHeight * CGFloat(levelIds.count))
+                }
             }
-            .background(Theme.background.ignoresSafeArea())
+            .background((config.chapters.first.map { MapTheme($0.theme).top } ?? Theme.background).ignoresSafeArea())
             .safeAreaInset(edge: .top) { header }
             .safeAreaInset(edge: .bottom) {
                 if ads.showBannerOnMap {
@@ -101,6 +113,7 @@ struct LevelMapView: View {
             ShopSheet(config: config, player: player, store: store, ads: ads, reason: r.text).adHost()
         }
         .sheet(isPresented: $showSettings, onDismiss: showMapTip) { SettingsSheet(player: player, store: store) }
+        .sheet(isPresented: $showHelp, onDismiss: showMapTip) { HowToPlayView(config: config) }
         .alert("Open level \(unlockCandidate ?? 0)?",
                isPresented: Binding(get: { unlockCandidate != nil }, set: { if !$0 { unlockCandidate = nil } })) {
             Button("Open for \(config.economy.unlockLevelCoins) coins") { buyUnlock() }
@@ -122,6 +135,13 @@ struct LevelMapView: View {
             Button { shopReason = ShopReason(text: nil) } label: { CoinsChip(coins: player.coins) }
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens the coin shop")
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark").font(.title3.weight(.bold)).frame(width: 40, height: 40)
+                    .background(Theme.surface, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .tipAnchor(.help)
+            .accessibilityLabel("How to play")
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape.fill").font(.title3).frame(width: 40, height: 40)
                     .background(Theme.surface, in: Circle())
@@ -155,9 +175,9 @@ struct LevelMapView: View {
         }
         return ZStack {
             curve(0...max(0, levelIds.count - 1))
-                .stroke(Theme.line, style: StrokeStyle(lineWidth: 8, lineCap: .round, dash: [2, 14]))
+                .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 8, lineCap: .round, dash: [2, 14]))
             curve(0...currentIndex)
-                .stroke(Theme.good.opacity(0.55), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                .stroke(.white.opacity(0.9), style: StrokeStyle(lineWidth: 10, lineCap: .round))
         }
     }
 
@@ -205,7 +225,7 @@ struct LevelMapView: View {
 
     private func showMapTip() {
         guard playing == nil, tip == nil else { return }
-        var available: Set<TipAnchor> = [.currentLevel]
+        var available: Set<TipAnchor> = [.currentLevel, .help]
         if player.nextLockedLevel(in: config) != nil { available.insert(.nextLocked) }
         let next = TipEngine.next(.mapOpen, config: config, player: player,
                                   mapLevel: player.highestUnlocked(in: config), available: available)
@@ -309,17 +329,34 @@ private struct LevelBadge: View {
     let level: ResolvedLevel
     var body: some View {
         HStack(spacing: 3) {
-            Text("\(level.operation.symbol)\(level.target)")
+            Text("Make \(level.target)")
             Image(systemName: level.goal.type.systemImage)
             if level.timeLimitSec != nil { Image(systemName: "timer") }
             else if level.moveLimit != nil { Image(systemName: "number") }
         }
         .font(.system(size: 10, weight: .semibold))
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 6).padding(.vertical, 3)
-        .background(Theme.surface.opacity(0.9), in: Capsule())
+        .foregroundStyle(Color(white: 0.25))
+        .padding(.horizontal, 7).padding(.vertical, 3)
+        .background(.white.opacity(0.92), in: Capsule())
         .fixedSize()
         .accessibilityHidden(true)
+    }
+}
+
+/// "Chapter 2 · Beach Bay" label at the start of each chapter.
+private struct ChapterBanner: View {
+    let number: Int
+    let name: String
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("CHAPTER \(number)").font(.system(size: 10, weight: .heavy)).tracking(1).opacity(0.7)
+            Text(name).font(Theme.display(14, .bold))
+        }
+        .foregroundStyle(Color(white: 0.15))
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .background(.white.opacity(0.9), in: Capsule())
+        .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+        .accessibilityElement(children: .combine)
     }
 }
 

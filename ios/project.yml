@@ -33,6 +33,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false   # no custom encryption, skips the export question on every upload
         GADApplicationIdentifier: ca-app-pub-4305960980919030~4343138798   # AdMob App ID (same as levels.json)
         SKAdNetworkItems:
           - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork          # Google

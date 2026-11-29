@@ -55,6 +55,15 @@ const SETTINGS = {
     },
   },
   feedback: { haptics: true },
+  // Map chapters: each starts at a level and paints the path with its own theme.
+  // themes: meadow, beach, candy, sunset, space
+  chapters: [
+    { name: 'Sunny Meadow', firstLevel: 1, theme: 'meadow' },
+    { name: 'Beach Bay', firstLevel: 11, theme: 'beach' },
+    { name: 'Candy Hills', firstLevel: 21, theme: 'candy' },
+    { name: 'Sunset Dunes', firstLevel: 31, theme: 'sunset' },
+    { name: 'Starry Sky', firstLevel: 41, theme: 'space' },
+  ],
   // First-time tips. Shown once each. {target}, {hintCost}, {unlockCost} are filled in automatically.
   // trigger: mapOpen | levelStart | firstMatch. anchor: which part of the screen the arrow points at.
   tutorial: {
@@ -67,6 +76,7 @@ const SETTINGS = {
       { id: 'score', trigger: 'levelStart', when: { goal: 'score' }, anchor: 'goal', text: 'Reach this score to win. Combos help a lot.' },
       { id: 'moves', trigger: 'levelStart', when: { moveLimit: true }, anchor: 'limit', text: 'You only have this many moves.' },
       { id: 'clear', trigger: 'levelStart', when: { goal: 'clear', minLevel: 2 }, anchor: 'board', text: 'Clear every tile. Choose pairs so no tile is left alone.' },
+      { id: 'help', trigger: 'mapOpen', when: { minLevel: 2 }, anchor: 'help', text: 'Not sure what the icons mean? Tap here to see How to play.' },
       { id: 'unlock', trigger: 'mapOpen', when: { minLevel: 3 }, anchor: 'nextLocked', text: 'Stuck? Open the next level for {unlockCost} coins.' },
     ],
   },

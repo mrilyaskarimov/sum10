@@ -374,6 +374,7 @@ struct ResultOverlay: View {
     var body: some View {
         ZStack {
             Color.black.opacity(0.45).ignoresSafeArea()
+            if outcome.won { ConfettiView().ignoresSafeArea() }
             VStack(alignment: .leading, spacing: 14) {
                 if outcome.won {
                     Text("Level \(level.id) complete").font(Theme.display(28))

@@ -50,6 +50,33 @@
   "feedback": {
     "haptics": true
   },
+  "chapters": [
+    {
+      "name": "Sunny Meadow",
+      "firstLevel": 1,
+      "theme": "meadow"
+    },
+    {
+      "name": "Beach Bay",
+      "firstLevel": 11,
+      "theme": "beach"
+    },
+    {
+      "name": "Candy Hills",
+      "firstLevel": 21,
+      "theme": "candy"
+    },
+    {
+      "name": "Sunset Dunes",
+      "firstLevel": 31,
+      "theme": "sunset"
+    },
+    {
+      "name": "Starry Sky",
+      "firstLevel": 41,
+      "theme": "space"
+    }
+  ],
   "tutorial": {
     "tips": [
       {
@@ -119,6 +146,15 @@
         },
         "anchor": "board",
         "text": "Clear every tile. Choose pairs so no tile is left alone."
+      },
+      {
+        "id": "help",
+        "trigger": "mapOpen",
+        "when": {
+          "minLevel": 2
+        },
+        "anchor": "help",
+        "text": "Not sure what the icons mean? Tap here to see How to play."
       },
       {
         "id": "unlock",

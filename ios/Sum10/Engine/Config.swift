@@ -11,7 +11,15 @@ struct GameConfig: Codable, Equatable {
     var monetization: Monetization
     var feedback: FeedbackSettings
     var tutorial: Tutorial
+    var chapters: [ChapterConfig]
     var levels: [LevelConfig]
+}
+
+struct ChapterConfig: Codable, Equatable, Identifiable {
+    var name: String
+    var firstLevel: Int
+    var theme: String
+    var id: Int { firstLevel }
 }
 
 struct Monetization: Codable, Equatable {
@@ -63,6 +71,7 @@ enum TipAnchor: String, Codable, Hashable {
     case hint
     case limit
     case goal
+    case help
 }
 
 struct TipConfig: Codable, Equatable, Identifiable {
