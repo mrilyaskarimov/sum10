@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 /// Owns the current GameSession and swaps it on restart / next level.
 struct GameScreen: View {
@@ -59,12 +60,16 @@ struct GameView: View {
     @State private var inBackground = false
     @State private var shopReason: String?
     @State private var tip: TipConfig?
+    @State private var tipVisible = false
+    @State private var lastTick: Date?
+    private let clock = Timer.publish(every: 0.1, tolerance: 0.02, on: .main, in: .common).autoconnect()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(StoreManager.self) private var store
     @Environment(AdManager.self) private var ads
 
-    /// The clock stops while the app is in the background, a tip is open, the shop is open or an ad is showing.
-    private var paused: Bool { inBackground || tip != nil || shopReason != nil || ads.showing != nil }
+    /// The clock stops while the app is in the background, a tip bubble is on screen, the shop is open or an ad
+    /// is showing. It uses tipVisible, not tip, so a tip that could not be drawn never freezes the clock.
+    private var paused: Bool { inBackground || tipVisible || shopReason != nil || ads.showing != nil }
 
     private var game: Game { session.game }
 
@@ -118,7 +123,9 @@ struct GameView: View {
             }
         }
         .animation(.easeInOut(duration: 0.25), value: session.outcome)
-        .tipOverlay(tip, text: tip.map { TipEngine.text($0, config: session.config, level: session.level) } ?? "") {
+        .tipOverlay(tip, text: tip.map { TipEngine.text($0, config: session.config, level: session.level) } ?? "",
+                    onVisibleChange: { tipVisible = $0 }) {
+            tipVisible = false
             if let t = tip { session.player.markTipSeen(t.id) }
             withAnimation { tip = nil }
             // Queue the next tip for this level, if any.
@@ -127,19 +134,20 @@ struct GameView: View {
         .sheet(item: Binding(get: { shopReason.map { ShopReasonItem(text: $0) } }, set: { if $0 == nil { shopReason = nil } })) { r in
             ShopSheet(config: session.config, player: session.player, store: store, ads: ads, reason: r.text).adHost()
         }
-        .onChange(of: scenePhase) { _, phase in inBackground = phase != .active }
+        .onChange(of: scenePhase) { _, phase in
+            inBackground = phase == .background
+            if phase == .active { Haptics.prepare() }
+        }
         .onChange(of: session.game.matches) { old, new in if old == 0 && new == 1 { showTip(.firstMatch) } }
-        .onAppear { showTip(.levelStart) }
-        .task {
-            // Game clock. Pauses when the app goes to the background.
-            var last = Date()
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(100))
-                let now = Date()
-                if !paused { session.tick(now.timeIntervalSince(last)) }
-                last = now
-                if session.outcome != nil { break }
-            }
+        .onAppear {
+            inBackground = scenePhase == .background
+            showTip(.levelStart)
+        }
+        .onReceive(clock) { now in
+            // Game clock, 10 ticks a second. A long gap (app suspended, debugger) counts as at most half a second.
+            defer { lastTick = now }
+            guard let last = lastTick, !paused, session.outcome == nil else { return }
+            session.tick(min(0.5, max(0, now.timeIntervalSince(last))))
         }
     }
 
@@ -370,6 +378,10 @@ struct ResultOverlay: View {
     let onNext: () -> Void
     let onRetry: () -> Void
     let onLevels: () -> Void
+    @Environment(AdManager.self) private var ads
+    @State private var adState: AdState = .offer
+
+    private enum AdState { case offer, loading, earned, unavailable }
 
     var body: some View {
         ZStack {
@@ -391,6 +403,7 @@ struct ResultOverlay: View {
                     Text("Not this time").font(Theme.display(28))
                     Text("\(reasonText) \(goalText(level)).").foregroundStyle(.secondary)
                 }
+                if ads.rewardedAvailable { rewardedOffer }
                 HStack(spacing: 10) {
                     Button(action: onLevels) { Text("Levels").frame(maxWidth: .infinity).padding(.vertical, 6) }
                         .buttonStyle(.bordered)
@@ -409,6 +422,51 @@ struct ResultOverlay: View {
             .frame(maxWidth: 400)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 22))
             .padding(16)
+        }
+    }
+
+    /// Optional "watch an ad for coins", offered once on every result screen (win or lose). Kid-friendly:
+    /// the player chooses it, and nothing is lost by skipping it.
+    @ViewBuilder private var rewardedOffer: some View {
+        switch adState {
+        case .offer, .loading:
+            Button {
+                adState = .loading
+                Task {
+                    if await ads.watchRewarded() {
+                        Haptics.win()
+                        adState = .earned
+                    } else if ads.noAdAvailable {
+                        ads.noAdAvailable = false
+                        adState = .unavailable
+                    } else {
+                        adState = .offer   // closed early, can try again
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "play.rectangle.fill")
+                    Text(outcome.won ? "Bonus: watch an ad" : "Watch an ad")
+                    Spacer(minLength: 4)
+                    CoinIcon(size: 18)
+                    Text("+\(ads.rewardedCoins)").monospacedDigit()
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
+                .background(Theme.gold.opacity(0.16), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.gold.opacity(0.6), lineWidth: 1.5))
+            }
+            .buttonStyle(.plain)
+            .disabled(adState == .loading)
+            .opacity(adState == .loading ? 0.6 : 1)
+            .accessibilityLabel("Watch an ad to get \(ads.rewardedCoins) coins")
+        case .earned:
+            Label("+\(ads.rewardedCoins) coins added. Thank you!", systemImage: "checkmark.circle.fill")
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.good)
+        case .unavailable:
+            Text("No ad is ready right now. Try again after the next level.")
+                .font(.footnote).foregroundStyle(.secondary)
         }
     }
 

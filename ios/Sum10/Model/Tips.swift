@@ -49,7 +49,10 @@ extension View {
     }
 
     /// Shows `tip` as a bubble with a bouncing arrow pointing at its anchor.
-    func tipOverlay(_ tip: TipConfig?, text: String, onDismiss: @escaping () -> Void) -> some View {
+    /// `onVisibleChange` reports whether the bubble is actually on screen (a tip whose target is off screen
+    /// stays hidden), so callers such as the game clock only pause while the player can see it.
+    func tipOverlay(_ tip: TipConfig?, text: String, onVisibleChange: @escaping (Bool) -> Void = { _ in },
+                    onDismiss: @escaping () -> Void) -> some View {
         overlayPreferenceValue(TipAnchorKey.self) { anchors in
             GeometryReader { geo in
                 // Only show when the target is fully on screen, so a tip can never dim a screen
@@ -58,6 +61,8 @@ extension View {
                    CGRect(origin: .zero, size: geo.size).contains(geo[anchor]) {
                     TipBubble(text: text, target: geo[anchor], container: geo.size, onDismiss: onDismiss)
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
+                        .onAppear { onVisibleChange(true) }
+                        .onDisappear { onVisibleChange(false) }
                 }
             }
         }
