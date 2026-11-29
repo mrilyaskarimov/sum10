@@ -61,6 +61,8 @@ struct GameView: View {
     @State private var shopReason: String?
     @State private var tip: TipConfig?
     @State private var tipVisible = false
+    /// Set while "Leave level?" / "Restart level?" is asking. The clock stops meanwhile.
+    @State private var confirm: ConfirmAction?
     @State private var lastTick: Date?
     private let clock = Timer.publish(every: 0.1, tolerance: 0.02, on: .main, in: .common).autoconnect()
     @Environment(\.scenePhase) private var scenePhase
@@ -69,7 +71,15 @@ struct GameView: View {
 
     /// The clock stops while the app is in the background, a tip bubble is on screen, the shop is open or an ad
     /// is showing. It uses tipVisible, not tip, so a tip that could not be drawn never freezes the clock.
-    private var paused: Bool { inBackground || tipVisible || shopReason != nil || ads.showing != nil }
+    private var paused: Bool { inBackground || tipVisible || shopReason != nil || ads.showing != nil || confirm != nil }
+
+    private enum ConfirmAction: Identifiable { case leave, restart; var id: Self { self } }
+
+    /// Only ask when leaving would actually throw away something: the level is still going and a pair was made.
+    private var hasProgress: Bool { session.outcome == nil && game.matches > 0 }
+
+    private func leaveTapped() { if hasProgress { confirm = .leave } else { onClose() } }
+    private func restartTapped() { if hasProgress { confirm = .restart } else { onRestart() } }
 
     private var game: Game { session.game }
 
@@ -85,7 +95,7 @@ struct GameView: View {
                 .tipAnchor(.board)
             feedback
             HStack(spacing: 10) {
-                Button(action: onRestart) {
+                Button(action: restartTapped) {
                     Text("Restart").frame(maxWidth: .infinity).padding(.vertical, 6)
                 }
                 .buttonStyle(.bordered)
@@ -138,6 +148,17 @@ struct GameView: View {
             inBackground = phase == .background
             if phase == .active { Haptics.prepare() }
         }
+        .alert(confirm == .restart ? "Restart this level?" : "Leave this level?",
+               isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
+               presenting: confirm) { action in
+            Button("Keep playing", role: .cancel) { confirm = nil }
+            Button(action == .restart ? "Restart" : "Leave", role: .destructive) {
+                confirm = nil
+                if action == .restart { onRestart() } else { onClose() }
+            }
+        } message: { _ in
+            Text("Your progress in this level will be lost.")
+        }
         .onChange(of: session.game.matches) { old, new in if old == 0 && new == 1 { showTip(.firstMatch) } }
         .onAppear {
             inBackground = scenePhase == .background
@@ -153,7 +174,7 @@ struct GameView: View {
 
     private var topBar: some View {
         HStack {
-            Button(action: onClose) {
+            Button(action: leaveTapped) {
                 Label("Levels", systemImage: "chevron.left").font(.subheadline.weight(.semibold))
             }
             .buttonStyle(.bordered)

@@ -138,6 +138,7 @@ struct LevelMapView: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark").font(.title3.weight(.bold)).frame(width: 40, height: 40)
                     .background(Theme.surface, in: Circle())
+                    .overlay(Circle().stroke(Theme.line, lineWidth: 1.5))   // same gray edge as the coins chip
             }
             .buttonStyle(.plain)
             .tipAnchor(.help)
@@ -145,6 +146,7 @@ struct LevelMapView: View {
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape.fill").font(.title3).frame(width: 40, height: 40)
                     .background(Theme.surface, in: Circle())
+                    .overlay(Circle().stroke(Theme.line, lineWidth: 1.5))   // same gray edge as the coins chip
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Settings")
