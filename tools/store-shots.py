@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Turns raw simulator screenshots (store/raw/*.png) into App Store screenshots with a colourful
-background and a short caption. Writes store/6.9/ (1320x2868) and store/6.5/ (1284x2778).
+background and a short caption. Writes store/6.9/ (1320x2868), store/6.5/ (1284x2778) and store/6.3/ (1206x2622, the size App Store Connect now asks for).
 
 Usage: python3 tools/store-shots.py [--fonts DIR]
 Needs Pillow. Captions and colours are in SHOTS below.
@@ -21,7 +21,7 @@ SHOTS = [
     ("05-howto.png", "Easy to learn", "Simple rules for all ages", (90, 200, 220), (110, 120, 255)),
     ("06-map-later.png", "New worlds to explore", "Beach, candy, sunset and space", (255, 150, 200), (130, 110, 240)),
 ]
-SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778)}
+SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778), "6.3": (1206, 2622)}
 
 
 def gradient(size, top, bottom):
