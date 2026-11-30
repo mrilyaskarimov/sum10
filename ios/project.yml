@@ -13,7 +13,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.0"            # must match the version in App Store Connect
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: WD76H7UDGR       # Apple Developer Team ID (individual account)
     CODE_SIGN_STYLE: Automatic
@@ -31,6 +31,8 @@ targets:
       path: Sum10/Info.plist
       properties:
         CFBundleDisplayName: Sum10
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
