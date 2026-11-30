@@ -24,6 +24,7 @@ struct Sum10App: App {
                 .environment(ads)
                 .tint(Theme.accent)
                 .task {
+                    Haptics.prepare()
                     await store.start()
                     if !player.adsRemoved { ads.start() }
                 }

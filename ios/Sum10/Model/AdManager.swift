@@ -74,7 +74,12 @@ final class AdManager {
             finished = false
             #endif
         }
-        if finished { player.add(settings.rewardedAdCoins) }
+        if finished {
+            player.add(settings.rewardedAdCoins)
+            // The player just chose to watch an ad, so don't follow it with a between-levels ad.
+            winsSinceAd = 0
+            lastAdAt = Date()
+        }
         return finished
     }
 
