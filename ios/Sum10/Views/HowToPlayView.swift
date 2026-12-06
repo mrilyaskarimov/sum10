@@ -23,6 +23,13 @@ struct HowToPlayView: View {
                         row(badge: AnyView(HStack(spacing: 3) { CoinIcon(size: 12); Text("\(config.economy.unlockLevelCoins)").font(.caption2.weight(.bold)) }), "Open the next locked level early for \(config.economy.unlockLevelCoins) coins.")
                         row(icon: "circle", tint: Theme.gold, "Gold ring: a bonus level that pays extra coins.")
                     }
+                    if config.levels.contains(where: { $0.operation != nil && $0.operation != .sum }) {
+                        section("New rules in later levels") {
+                            row(badge: AnyView(LegendBadge(text: "3 apart", sign: .difference)), "Subtract: two neighbours that are 3 apart, like 7 and 4.")
+                            row(badge: AnyView(LegendBadge(text: "Make 12", sign: .product)), "Multiply: two neighbours that multiply to 12, like 3 and 4.")
+                            Text("The sign at the top of each level always shows its rule.").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
                     section("Level goals") {
                         row(icon: GoalType.clear.systemImage, "Clear the board: remove every tile.")
                         row(icon: GoalType.matches.systemImage, "Make pairs: make a number of pairs.")
@@ -80,8 +87,14 @@ struct HowToPlayView: View {
 
 private struct LegendBadge: View {
     let text: String
+    var sign: Operation? = nil
     var body: some View {
-        Text(text).font(.system(size: 9, weight: .semibold)).foregroundStyle(Color(white: 0.25))
+        HStack(spacing: 2) {
+            if let sign {
+                Text(sign.symbol).font(.system(size: 10, weight: .black)).foregroundStyle(sign.badgeColor)
+            }
+            Text(text).font(.system(size: 9, weight: .semibold)).foregroundStyle(Color(white: 0.25))
+        }
             .padding(.horizontal, 5).padding(.vertical, 3)
             .background(.white, in: Capsule())
             .overlay(Capsule().stroke(Theme.line))

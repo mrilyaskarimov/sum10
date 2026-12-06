@@ -21,12 +21,26 @@ enum TipEngine {
         if let g = when.goal, level?.goal.type != g { return false }
         if let t = when.timed, (level?.timeLimitSec != nil) != t { return false }
         if let m = when.moveLimit, (level?.moveLimit != nil) != m { return false }
+        if let o = when.operation, level?.operation != o { return false }
         return true
     }
 
-    /// Fills {target}, {hintCost} and {unlockCost}.
+    /// A small worked pair for the level's rule, e.g. "4 and 1" for subtract 3 or "3 and 4" for multiply 12.
+    /// Same choice as the web prototype.
+    static func example(_ level: ResolvedLevel?) -> String {
+        guard let level else { return "" }
+        for a in level.pool {
+            for b in level.pool where a >= b && level.operation.apply(a, b) == level.target {
+                return level.operation == .difference ? "\(a) and \(b)" : "\(b) and \(a)"
+            }
+        }
+        return ""
+    }
+
+    /// Fills {target}, {example}, {hintCost} and {unlockCost}.
     static func text(_ tip: TipConfig, config: GameConfig, level: ResolvedLevel?) -> String {
         tip.text
+            .replacingOccurrences(of: "{example}", with: example(level))
             .replacingOccurrences(of: "{target}", with: level.map { String($0.target) } ?? "")
             .replacingOccurrences(of: "{hintCost}", with: String(config.economy.hintCostCoins))
             .replacingOccurrences(of: "{unlockCost}", with: String(config.economy.unlockLevelCoins))

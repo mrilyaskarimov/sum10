@@ -14,12 +14,12 @@ FONT_DIR = sys.argv[sys.argv.index("--fonts") + 1] if "--fonts" in sys.argv else
 
 # file, headline, subline, gradient top, gradient bottom
 SHOTS = [
-    ("01-map.png", "50 colourful levels", "From Sunny Meadow to Starry Sky", (122, 196, 255), (126, 214, 120)),
+    ("01-map.png", "100 colourful levels", "From Sunny Meadow to Rainbow Castle", (122, 196, 255), (126, 214, 120)),
     ("02-tutorial.png", "Pair numbers to 10", "Tap two tiles that touch", (255, 176, 92), (255, 105, 140)),
     ("03-combo.png", "Build big combos", "Quick pairs score more", (167, 120, 255), (255, 120, 200)),
     ("04-win.png", "Win coins and confetti", "Every new level pays", (255, 196, 66), (255, 122, 89)),
     ("05-howto.png", "Easy to learn", "Simple rules for all ages", (90, 200, 220), (110, 120, 255)),
-    ("06-map-later.png", "New worlds to explore", "Beach, candy, sunset and space", (255, 150, 200), (130, 110, 240)),
+    ("06-map-later.png", "Subtract and multiply", "New rules in new worlds", (255, 150, 200), (130, 110, 240)),
 ]
 SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778), "6.3": (1206, 2622)}
 

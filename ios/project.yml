@@ -13,8 +13,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    MARKETING_VERSION: "1.0"            # must match the version in App Store Connect
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1"            # must match the version in App Store Connect
+    CURRENT_PROJECT_VERSION: "3"
     DEVELOPMENT_TEAM: WD76H7UDGR       # Apple Developer Team ID (individual account)
     CODE_SIGN_STYLE: Automatic
 targets:
