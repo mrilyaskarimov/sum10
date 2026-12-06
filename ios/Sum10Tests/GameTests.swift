@@ -8,9 +8,10 @@ final class GameTests: XCTestCase {
         return try GameConfig.load(from: Data(contentsOf: url))
     }
 
-    func testConfigHasFiftyValidLevels() throws {
+    func testConfigHasHundredValidLevels() throws {
         let config = try loadConfig()
-        XCTAssertEqual(config.levels.count, 50)
+        XCTAssertEqual(config.levels.count, 100)
+        XCTAssertEqual(config.levels.map(\.id), Array(1...100))
         for level in config.levels {
             XCTAssertNoThrow(try ResolvedLevel(config: config, levelId: level.id), "level \(level.id)")
         }
@@ -160,6 +161,39 @@ final class GameTests: XCTestCase {
         XCTAssertEqual(TipEngine.next(.levelStart, config: config, player: store, level: level3)?.id, "timer")
         let tip = try XCTUnwrap(config.tutorial.tips.first { $0.id == "unlock" })
         XCTAssertTrue(TipEngine.text(tip, config: config, level: nil).contains("50"))
+    }
+
+    func testLaterLevelsUseSubtractAndMultiply() throws {
+        let config = try loadConfig()
+        let l51 = try ResolvedLevel(config: config, levelId: 51)
+        XCTAssertEqual(l51.operation, .difference)
+        XCTAssertTrue(l51.pool.allSatisfy { v in l51.pool.contains { abs(v - $0) == l51.target } })
+        let l71 = try ResolvedLevel(config: config, levelId: 71)
+        XCTAssertEqual(l71.operation, .product)
+        XCTAssertFalse(l71.pool.contains(1), "multiply levels leave out 1 so 1 x target never helps")
+        // Every chapter theme in the config has its own look (none fall back to the meadow by accident).
+        for chapter in config.chapters where chapter.theme != "meadow" {
+            XCTAssertNotEqual(MapTheme(chapter.theme).kind, .meadow, chapter.name)
+        }
+        XCTAssertEqual(config.chapters.count, 10)
+    }
+
+    func testNewRuleTipsShowOnTheirFirstLevel() throws {
+        let config = try loadConfig()
+        let store = try freshStore("sum10.tests.optips")
+        for id in ["hint", "timer", "score", "moves", "clear"] { store.markTipSeen(id) }
+        let l51 = try ResolvedLevel(config: config, levelId: 51)
+        let subtract = try XCTUnwrap(TipEngine.next(.levelStart, config: config, player: store, level: l51))
+        XCTAssertEqual(subtract.id, "op-difference")
+        XCTAssertEqual(TipEngine.text(subtract, config: config, level: l51),
+                       "New rule: subtract! Find two neighbours that are 3 apart, like 4 and 1.")
+        let l71 = try ResolvedLevel(config: config, levelId: 71)
+        let multiply = try XCTUnwrap(TipEngine.next(.levelStart, config: config, player: store, level: l71))
+        XCTAssertEqual(multiply.id, "op-product")
+        XCTAssertTrue(TipEngine.text(multiply, config: config, level: l71).hasSuffix("like 3 and 4."))
+        // A plain sum level never shows them.
+        let l61 = try ResolvedLevel(config: config, levelId: 61)
+        XCTAssertNil(TipEngine.next(.levelStart, config: config, player: store, level: l61))
     }
 
     func testOldSavesStillLoad() throws {

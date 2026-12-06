@@ -81,6 +81,7 @@ struct TipConfig: Codable, Equatable, Identifiable {
         var goal: GoalType?
         var timed: Bool?
         var moveLimit: Bool?
+        var operation: Operation?
     }
     var id: String
     var trigger: TipTrigger

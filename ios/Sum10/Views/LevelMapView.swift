@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Levels as a winding path from 1 to 50. Finished levels can be replayed, the current level pulses,
+/// Levels as a winding path from 1 to the last level. Finished levels can be replayed, the current level pulses,
 /// later levels are locked. The next locked level can be opened with coins.
 struct LevelMapView: View {
     let config: GameConfig
@@ -332,6 +332,12 @@ private struct LevelBadge: View {
     let level: ResolvedLevel
     var body: some View {
         HStack(spacing: 3) {
+            if level.operation != .sum {
+                // Subtract and multiply levels get a coloured sign, so the new rule stands out on the map.
+                Text(level.operation.symbol == "-" ? "−" : level.operation.symbol)
+                    .font(.system(size: 11, weight: .black))
+                    .foregroundStyle(level.operation == .difference ? Color(red: 0.13, green: 0.45, blue: 0.85) : Color(red: 0.80, green: 0.30, blue: 0.10))
+            }
             Text("Make \(level.target)")
             Image(systemName: level.goal.type.systemImage)
             if level.timeLimitSec != nil { Image(systemName: "timer") }

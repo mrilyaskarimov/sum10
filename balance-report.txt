@@ -1,52 +1,102 @@
-Simulated pass rate per level (400 runs each, average-player model, see tools/build-levels.js)
+Simulated pass rate per level (400 runs each; levels 1-50 average player, 51-100 skilled player; see tools/build-levels.js)
 
-L 1 2x2 3 clear         t=- m=-  pass 100%
-L 2 2x4 4 clear         t=- m=-  pass 99%
-L 3 3x3 5 matches    25 t=180 m=-  pass 100%
-L 4 3x4 5 score     200 t=- m=12  pass 93%
-L 5 4x4 6 clear         t=- m=-  pass 99%
-L 6 4x4 6 matches    10 t=- m=-  pass 100%
-L 7 4x4 7 score     220 t=- m=15  pass 87%
-L 8 4x4 7 matches    20 t=90 m=-  pass 89%
-L 9 4x5 8 clear         t=- m=-  pass 99%
-L10 4x5 8 score     350 t=120 m=-  pass 81%
-L11 5x5 9 matches    12 t=- m=-  pass 100%
-L12 5x5 9 score     240 t=- m=18  pass 81%
-L13 4x6 10 clear         t=- m=-  pass 97%
-L14 5x5 10 matches    15 t=- m=-  pass 100%
-L15 5x5 10 score     260 t=120 m=-  pass 77%
-L16 5x5 10 matches    14 t=90 m=-  pass 84%
-L17 5x6 10 clear         t=- m=-  pass 98%
-L18 5x5 10 score     270 t=- m=20  pass 77%
-L19 5x5 10 matches    12 t=75 m=-  pass 80%
-L20 5x6 10 score     230 t=120 m=-  pass 72%
-L21 6x6 10 clear         t=- m=-  pass 98%
-L22 5x6 10 matches    20 t=- m=-  pass 100%
-L23 5x6 10 score     230 t=120 m=-  pass 72%
-L24 6x6 10 matches    13 t=90 m=-  pass 74%
-L25 6x6 10 score     290 t=- m=22  pass 68%
-L26 6x6 10 clear         t=50 m=-  pass 96%
-L27 6x6 10 matches    12 t=75 m=-  pass 65%
-L28 6x6 10 score     230 t=120 m=-  pass 65%
-L29 6x6 10 matches    10 t=60 m=-  pass 66%
-L30 6x6 10 score     270 t=150 m=-  pass 69%
-L31 5x5 11 matches    12 t=- m=-  pass 100%
-L32 5x5 11 score     260 t=- m=18  pass 65%
-L33 6x6 11 clear         t=- m=-  pass 98%
-L34 5x6 12 matches    15 t=- m=-  pass 100%
-L35 5x6 12 score     300 t=120 m=-  pass 64%
-L36 6x6 12 clear         t=50 m=-  pass 96%
-L37 6x6 12 matches    14 t=75 m=-  pass 66%
-L38 6x6 13 score     340 t=- m=22  pass 62%
-L39 6x6 13 matches    16 t=75 m=-  pass 61%
-L40 6x7 13 score     420 t=150 m=-  pass 57%
-L41 6x7 14 clear         t=- m=-  pass 93%
-L42 6x7 14 matches    22 t=- m=-  pass 100%
-L43 6x7 14 score     470 t=120 m=-  pass 55%
-L44 7x7 15 matches    20 t=- m=-  pass 100%
-L45 7x7 15 score     700 t=150 m=-  pass 57%
-L46 8x6 12 clear         t=70 m=-  pass 96%
-L47 7x7 10 matches    12 t=75 m=-  pass 58%
-L48 7x7 10 score     340 t=- m=25  pass 49%
-L49 7x7 13 matches    16 t=75 m=-  pass 53%
-L50 7x7 10 score     320 t=180 m=-  pass 46%
+L  1 2x2 3 clear         t=- m=-  pass 100% (average player)
+L  2 2x4 4 clear         t=- m=-  pass 99% (average player)
+L  3 3x3 5 matches    25 t=180 m=-  pass 100% (average player)
+L  4 3x4 5 score     200 t=- m=12  pass 93% (average player)
+L  5 4x4 6 clear         t=- m=-  pass 99% (average player)
+L  6 4x4 6 matches    10 t=- m=-  pass 100% (average player)
+L  7 4x4 7 score     220 t=- m=15  pass 87% (average player)
+L  8 4x4 7 matches    20 t=90 m=-  pass 89% (average player)
+L  9 4x5 8 clear         t=- m=-  pass 99% (average player)
+L 10 4x5 8 score     350 t=120 m=-  pass 81% (average player)
+L 11 5x5 9 matches    12 t=- m=-  pass 100% (average player)
+L 12 5x5 9 score     240 t=- m=18  pass 81% (average player)
+L 13 4x6 10 clear         t=- m=-  pass 97% (average player)
+L 14 5x5 10 matches    15 t=- m=-  pass 100% (average player)
+L 15 5x5 10 score     260 t=120 m=-  pass 77% (average player)
+L 16 5x5 10 matches    14 t=90 m=-  pass 84% (average player)
+L 17 5x6 10 clear         t=- m=-  pass 98% (average player)
+L 18 5x5 10 score     270 t=- m=20  pass 77% (average player)
+L 19 5x5 10 matches    12 t=75 m=-  pass 80% (average player)
+L 20 5x6 10 score     230 t=120 m=-  pass 72% (average player)
+L 21 6x6 10 clear         t=- m=-  pass 98% (average player)
+L 22 5x6 10 matches    20 t=- m=-  pass 100% (average player)
+L 23 5x6 10 score     230 t=120 m=-  pass 72% (average player)
+L 24 6x6 10 matches    13 t=90 m=-  pass 74% (average player)
+L 25 6x6 10 score     290 t=- m=22  pass 68% (average player)
+L 26 6x6 10 clear         t=50 m=-  pass 96% (average player)
+L 27 6x6 10 matches    12 t=75 m=-  pass 65% (average player)
+L 28 6x6 10 score     230 t=120 m=-  pass 65% (average player)
+L 29 6x6 10 matches    10 t=60 m=-  pass 66% (average player)
+L 30 6x6 10 score     270 t=150 m=-  pass 69% (average player)
+L 31 5x5 11 matches    12 t=- m=-  pass 100% (average player)
+L 32 5x5 11 score     260 t=- m=18  pass 65% (average player)
+L 33 6x6 11 clear         t=- m=-  pass 98% (average player)
+L 34 5x6 12 matches    15 t=- m=-  pass 100% (average player)
+L 35 5x6 12 score     300 t=120 m=-  pass 64% (average player)
+L 36 6x6 12 clear         t=50 m=-  pass 96% (average player)
+L 37 6x6 12 matches    14 t=75 m=-  pass 66% (average player)
+L 38 6x6 13 score     340 t=- m=22  pass 62% (average player)
+L 39 6x6 13 matches    16 t=75 m=-  pass 61% (average player)
+L 40 6x7 13 score     420 t=150 m=-  pass 57% (average player)
+L 41 6x7 14 clear         t=- m=-  pass 93% (average player)
+L 42 6x7 14 matches    22 t=- m=-  pass 100% (average player)
+L 43 6x7 14 score     470 t=120 m=-  pass 55% (average player)
+L 44 7x7 15 matches    20 t=- m=-  pass 100% (average player)
+L 45 7x7 15 score     700 t=150 m=-  pass 57% (average player)
+L 46 8x6 12 clear         t=70 m=-  pass 96% (average player)
+L 47 7x7 10 matches    12 t=75 m=-  pass 58% (average player)
+L 48 7x7 10 score     340 t=- m=25  pass 49% (average player)
+L 49 7x7 13 matches    16 t=75 m=-  pass 53% (average player)
+L 50 7x7 10 score     320 t=180 m=-  pass 46% (average player)
+L 51 5x5 3 matches    12 t=- m=-  pass 100% (skilled player)
+L 52 5x6 3 clear         t=- m=-  pass 99% (skilled player)
+L 53 5x5 4 score     390 t=- m=18  pass 54% (skilled player)
+L 54 6x6 4 matches    20 t=90 m=-  pass 82% (skilled player)
+L 55 6x6 5 clear         t=35 m=-  pass 99% (skilled player)
+L 56 6x6 5 score     600 t=120 m=-  pass 56% (skilled player)
+L 57 6x6 6 matches    17 t=75 m=-  pass 59% (skilled player)
+L 58 6x6 6 score     340 t=- m=20  pass 57% (skilled player)
+L 59 6x7 7 clear         t=40 m=-  pass 98% (skilled player)
+L 60 6x7 7 score     460 t=120 m=-  pass 49% (skilled player)
+L 61 6x6 15 matches    20 t=90 m=-  pass 61% (skilled player)
+L 62 6x6 16 score     340 t=- m=20  pass 54% (skilled player)
+L 63 6x7 16 clear         t=40 m=-  pass 98% (skilled player)
+L 64 7x7 17 matches    15 t=75 m=-  pass 43% (skilled player)
+L 65 7x7 17 score     300 t=90 m=-  pass 48% (skilled player)
+L 66 6x8 18 clear         t=45 m=-  pass 99% (skilled player)
+L 67 7x7 18 matches    13 t=60 m=-  pass 45% (skilled player)
+L 68 7x7 19 score     310 t=- m=20  pass 41% (skilled player)
+L 69 7x8 20 clear         t=55 m=-  pass 99% (skilled player)
+L 70 7x8 20 score     290 t=120 m=-  pass 39% (skilled player)
+L 71 5x5 12 matches    12 t=- m=-  pass 100% (skilled player)
+L 72 5x6 12 clear         t=- m=-  pass 100% (skilled player)
+L 73 6x6 18 score     590 t=- m=18  pass 44% (skilled player)
+L 74 6x6 18 matches    40 t=90 m=-  pass 58% (skilled player)
+L 75 6x6 24 clear         t=35 m=-  pass 99% (skilled player)
+L 76 6x6 24 score     920 t=120 m=-  pass 38% (skilled player)
+L 77 6x7 30 matches    25 t=75 m=-  pass 56% (skilled player)
+L 78 6x7 36 score     460 t=- m=20  pass 38% (skilled player)
+L 79 6x8 48 clear         t=45 m=-  pass 99% (skilled player)
+L 80 7x7 60 score     480 t=120 m=-  pass 33% (skilled player)
+L 81 7x7 9 matches    12 t=60 m=-  pass 36% (skilled player)
+L 82 7x7 21 score     350 t=- m=22  pass 35% (skilled player)
+L 83 6x8 36 clear         t=45 m=-  pass 98% (skilled player)
+L 84 7x8 8 score     250 t=90 m=-  pass 40% (skilled player)
+L 85 8x8 22 clear         t=60 m=-  pass 97% (skilled player)
+L 86 7x8 40 matches    25 t=75 m=-  pass 56% (skilled player)
+L 87 8x8 10 score     340 t=- m=24  pass 40% (skilled player)
+L 88 8x8 24 matches    10 t=60 m=-  pass 40% (skilled player)
+L 89 8x8 72 clear         t=60 m=-  pass 99% (skilled player)
+L 90 8x8 25 score     260 t=120 m=-  pass 35% (skilled player)
+L 91 8x8 11 matches    11 t=60 m=-  pass 37% (skilled player)
+L 92 8x8 48 score     540 t=90 m=-  pass 32% (skilled player)
+L 93 8x8 26 clear         t=60 m=-  pass 97% (skilled player)
+L 94 8x8 12 score     310 t=- m=22  pass 39% (skilled player)
+L 95 8x8 60 clear         t=60 m=-  pass 99% (skilled player)
+L 96 8x8 27 matches    10 t=60 m=-  pass 33% (skilled player)
+L 97 8x8 13 clear         t=60 m=-  pass 97% (skilled player)
+L 98 8x8 84 score     450 t=- m=24  pass 30% (skilled player)
+L 99 8x8 28 score     200 t=90 m=-  pass 30% (skilled player)
+L100 8x8 30 clear         t=60 m=-  pass 97% (skilled player)

@@ -75,6 +75,31 @@
       "name": "Starry Sky",
       "firstLevel": 41,
       "theme": "space"
+    },
+    {
+      "name": "Frosty Peaks",
+      "firstLevel": 51,
+      "theme": "snow"
+    },
+    {
+      "name": "Coral Reef",
+      "firstLevel": 61,
+      "theme": "reef"
+    },
+    {
+      "name": "Jungle Falls",
+      "firstLevel": 71,
+      "theme": "jungle"
+    },
+    {
+      "name": "Volcano Island",
+      "firstLevel": 81,
+      "theme": "volcano"
+    },
+    {
+      "name": "Rainbow Castle",
+      "firstLevel": 91,
+      "theme": "rainbow"
     }
   ],
   "tutorial": {
@@ -136,6 +161,24 @@
         },
         "anchor": "limit",
         "text": "You only have this many moves."
+      },
+      {
+        "id": "op-difference",
+        "trigger": "levelStart",
+        "when": {
+          "operation": "difference"
+        },
+        "anchor": "goal",
+        "text": "New rule: subtract! Find two neighbours that are {target} apart, like {example}."
+      },
+      {
+        "id": "op-product",
+        "trigger": "levelStart",
+        "when": {
+          "operation": "product"
+        },
+        "anchor": "goal",
+        "text": "New rule: multiply! Find two neighbours that multiply to {target}, like {example}."
       },
       {
         "id": "clear",
@@ -714,6 +757,622 @@
       },
       "timeLimitSec": 180,
       "rewardCoins": 25,
+      "milestone": true
+    },
+    {
+      "id": 51,
+      "rows": 5,
+      "cols": 5,
+      "target": 3,
+      "goal": {
+        "type": "matches",
+        "value": 12
+      },
+      "operation": "difference"
+    },
+    {
+      "id": 52,
+      "rows": 5,
+      "cols": 6,
+      "target": 3,
+      "goal": {
+        "type": "clear"
+      },
+      "operation": "difference"
+    },
+    {
+      "id": 53,
+      "rows": 5,
+      "cols": 5,
+      "target": 4,
+      "goal": {
+        "type": "score",
+        "value": 390
+      },
+      "moveLimit": 18,
+      "operation": "difference"
+    },
+    {
+      "id": 54,
+      "rows": 6,
+      "cols": 6,
+      "target": 4,
+      "goal": {
+        "type": "matches",
+        "value": 20
+      },
+      "timeLimitSec": 90,
+      "operation": "difference"
+    },
+    {
+      "id": 55,
+      "rows": 6,
+      "cols": 6,
+      "target": 5,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 35,
+      "operation": "difference"
+    },
+    {
+      "id": 56,
+      "rows": 6,
+      "cols": 6,
+      "target": 5,
+      "goal": {
+        "type": "score",
+        "value": 600
+      },
+      "timeLimitSec": 120,
+      "operation": "difference"
+    },
+    {
+      "id": 57,
+      "rows": 6,
+      "cols": 6,
+      "target": 6,
+      "goal": {
+        "type": "matches",
+        "value": 17
+      },
+      "timeLimitSec": 75,
+      "operation": "difference",
+      "maxTile": 12
+    },
+    {
+      "id": 58,
+      "rows": 6,
+      "cols": 6,
+      "target": 6,
+      "goal": {
+        "type": "score",
+        "value": 340
+      },
+      "moveLimit": 20,
+      "operation": "difference",
+      "maxTile": 12
+    },
+    {
+      "id": 59,
+      "rows": 6,
+      "cols": 7,
+      "target": 7,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 40,
+      "operation": "difference",
+      "maxTile": 12
+    },
+    {
+      "id": 60,
+      "rows": 6,
+      "cols": 7,
+      "target": 7,
+      "goal": {
+        "type": "score",
+        "value": 460
+      },
+      "timeLimitSec": 120,
+      "operation": "difference",
+      "maxTile": 12,
+      "rewardCoins": 20,
+      "milestone": true
+    },
+    {
+      "id": 61,
+      "rows": 6,
+      "cols": 6,
+      "target": 15,
+      "goal": {
+        "type": "matches",
+        "value": 20
+      },
+      "timeLimitSec": 90,
+      "minTile": 2
+    },
+    {
+      "id": 62,
+      "rows": 6,
+      "cols": 6,
+      "target": 16,
+      "goal": {
+        "type": "score",
+        "value": 340
+      },
+      "moveLimit": 20,
+      "minTile": 2
+    },
+    {
+      "id": 63,
+      "rows": 6,
+      "cols": 7,
+      "target": 16,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 40,
+      "minTile": 3
+    },
+    {
+      "id": 64,
+      "rows": 7,
+      "cols": 7,
+      "target": 17,
+      "goal": {
+        "type": "matches",
+        "value": 15
+      },
+      "timeLimitSec": 75,
+      "minTile": 2
+    },
+    {
+      "id": 65,
+      "rows": 7,
+      "cols": 7,
+      "target": 17,
+      "goal": {
+        "type": "score",
+        "value": 300
+      },
+      "timeLimitSec": 90,
+      "minTile": 3
+    },
+    {
+      "id": 66,
+      "rows": 6,
+      "cols": 8,
+      "target": 18,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 45,
+      "minTile": 2
+    },
+    {
+      "id": 67,
+      "rows": 7,
+      "cols": 7,
+      "target": 18,
+      "goal": {
+        "type": "matches",
+        "value": 13
+      },
+      "timeLimitSec": 60,
+      "minTile": 3
+    },
+    {
+      "id": 68,
+      "rows": 7,
+      "cols": 7,
+      "target": 19,
+      "goal": {
+        "type": "score",
+        "value": 310
+      },
+      "moveLimit": 20,
+      "minTile": 2
+    },
+    {
+      "id": 69,
+      "rows": 7,
+      "cols": 8,
+      "target": 20,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 55,
+      "minTile": 3
+    },
+    {
+      "id": 70,
+      "rows": 7,
+      "cols": 8,
+      "target": 20,
+      "goal": {
+        "type": "score",
+        "value": 290
+      },
+      "timeLimitSec": 120,
+      "minTile": 2,
+      "rewardCoins": 20,
+      "milestone": true
+    },
+    {
+      "id": 71,
+      "rows": 5,
+      "cols": 5,
+      "target": 12,
+      "goal": {
+        "type": "matches",
+        "value": 12
+      },
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 72,
+      "rows": 5,
+      "cols": 6,
+      "target": 12,
+      "goal": {
+        "type": "clear"
+      },
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 73,
+      "rows": 6,
+      "cols": 6,
+      "target": 18,
+      "goal": {
+        "type": "score",
+        "value": 590
+      },
+      "moveLimit": 18,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 74,
+      "rows": 6,
+      "cols": 6,
+      "target": 18,
+      "goal": {
+        "type": "matches",
+        "value": 40
+      },
+      "timeLimitSec": 90,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 75,
+      "rows": 6,
+      "cols": 6,
+      "target": 24,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 35,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 76,
+      "rows": 6,
+      "cols": 6,
+      "target": 24,
+      "goal": {
+        "type": "score",
+        "value": 920
+      },
+      "timeLimitSec": 120,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 77,
+      "rows": 6,
+      "cols": 7,
+      "target": 30,
+      "goal": {
+        "type": "matches",
+        "value": 25
+      },
+      "timeLimitSec": 75,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 78,
+      "rows": 6,
+      "cols": 7,
+      "target": 36,
+      "goal": {
+        "type": "score",
+        "value": 460
+      },
+      "moveLimit": 20,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 79,
+      "rows": 6,
+      "cols": 8,
+      "target": 48,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 45,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 80,
+      "rows": 7,
+      "cols": 7,
+      "target": 60,
+      "goal": {
+        "type": "score",
+        "value": 480
+      },
+      "timeLimitSec": 120,
+      "operation": "product",
+      "minTile": 2,
+      "rewardCoins": 20,
+      "milestone": true
+    },
+    {
+      "id": 81,
+      "rows": 7,
+      "cols": 7,
+      "target": 9,
+      "goal": {
+        "type": "matches",
+        "value": 12
+      },
+      "timeLimitSec": 60,
+      "operation": "difference",
+      "maxTile": 18
+    },
+    {
+      "id": 82,
+      "rows": 7,
+      "cols": 7,
+      "target": 21,
+      "goal": {
+        "type": "score",
+        "value": 350
+      },
+      "moveLimit": 22,
+      "minTile": 3
+    },
+    {
+      "id": 83,
+      "rows": 6,
+      "cols": 8,
+      "target": 36,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 45,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 84,
+      "rows": 7,
+      "cols": 8,
+      "target": 8,
+      "goal": {
+        "type": "score",
+        "value": 250
+      },
+      "timeLimitSec": 90,
+      "operation": "difference",
+      "maxTile": 16
+    },
+    {
+      "id": 85,
+      "rows": 8,
+      "cols": 8,
+      "target": 22,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 60,
+      "minTile": 3
+    },
+    {
+      "id": 86,
+      "rows": 7,
+      "cols": 8,
+      "target": 40,
+      "goal": {
+        "type": "matches",
+        "value": 25
+      },
+      "timeLimitSec": 75,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 87,
+      "rows": 8,
+      "cols": 8,
+      "target": 10,
+      "goal": {
+        "type": "score",
+        "value": 340
+      },
+      "moveLimit": 24,
+      "operation": "difference",
+      "maxTile": 20
+    },
+    {
+      "id": 88,
+      "rows": 8,
+      "cols": 8,
+      "target": 24,
+      "goal": {
+        "type": "matches",
+        "value": 10
+      },
+      "timeLimitSec": 60,
+      "minTile": 2
+    },
+    {
+      "id": 89,
+      "rows": 8,
+      "cols": 8,
+      "target": 72,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 60,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 90,
+      "rows": 8,
+      "cols": 8,
+      "target": 25,
+      "goal": {
+        "type": "score",
+        "value": 260
+      },
+      "timeLimitSec": 120,
+      "minTile": 3,
+      "rewardCoins": 25,
+      "milestone": true
+    },
+    {
+      "id": 91,
+      "rows": 8,
+      "cols": 8,
+      "target": 11,
+      "goal": {
+        "type": "matches",
+        "value": 11
+      },
+      "timeLimitSec": 60,
+      "operation": "difference",
+      "maxTile": 20
+    },
+    {
+      "id": 92,
+      "rows": 8,
+      "cols": 8,
+      "target": 48,
+      "goal": {
+        "type": "score",
+        "value": 540
+      },
+      "timeLimitSec": 90,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 93,
+      "rows": 8,
+      "cols": 8,
+      "target": 26,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 60,
+      "minTile": 2
+    },
+    {
+      "id": 94,
+      "rows": 8,
+      "cols": 8,
+      "target": 12,
+      "goal": {
+        "type": "score",
+        "value": 310
+      },
+      "moveLimit": 22,
+      "operation": "difference",
+      "maxTile": 24
+    },
+    {
+      "id": 95,
+      "rows": 8,
+      "cols": 8,
+      "target": 60,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 60,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 96,
+      "rows": 8,
+      "cols": 8,
+      "target": 27,
+      "goal": {
+        "type": "matches",
+        "value": 10
+      },
+      "timeLimitSec": 60,
+      "minTile": 2
+    },
+    {
+      "id": 97,
+      "rows": 8,
+      "cols": 8,
+      "target": 13,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 60,
+      "operation": "difference",
+      "maxTile": 25
+    },
+    {
+      "id": 98,
+      "rows": 8,
+      "cols": 8,
+      "target": 84,
+      "goal": {
+        "type": "score",
+        "value": 450
+      },
+      "moveLimit": 24,
+      "operation": "product",
+      "minTile": 2
+    },
+    {
+      "id": 99,
+      "rows": 8,
+      "cols": 8,
+      "target": 28,
+      "goal": {
+        "type": "score",
+        "value": 200
+      },
+      "timeLimitSec": 90,
+      "minTile": 2
+    },
+    {
+      "id": 100,
+      "rows": 8,
+      "cols": 8,
+      "target": 30,
+      "goal": {
+        "type": "clear"
+      },
+      "timeLimitSec": 60,
+      "minTile": 2,
+      "rewardCoins": 50,
       "milestone": true
     }
   ]

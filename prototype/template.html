@@ -420,10 +420,19 @@ function tipMatches(w, L, mapLevel) {
   if (w.goal && (!L || L.goal.type !== w.goal)) return false;
   if (w.timed != null && (!!(L && L.timeLimitSec)) !== w.timed) return false;
   if (w.moveLimit != null && (!!(L && L.moveLimit)) !== w.moveLimit) return false;
+  if (w.operation && (!L || L.operation !== w.operation)) return false;
   return true;
 }
+// A small worked pair for the level's rule, e.g. "7 and 4" for subtract 3 or "3 and 4" for multiply 12.
+function tipExample(L) {
+  if (!L) return '';
+  for (const a of L.pool) for (const b of L.pool) {
+    if (a >= b && L.opFn(a, b) === L.target) return L.operation === 'difference' ? `${a} and ${b}` : `${b} and ${a}`;
+  }
+  return '';
+}
 function tipText(t, L) {
-  return t.text.replace('{target}', L ? L.target : '').replace('{hintCost}', config.economy.hintCostCoins).replace('{unlockCost}', config.economy.unlockLevelCoins);
+  return t.text.replace('{example}', tipExample(L)).replace('{target}', L ? L.target : '').replace('{hintCost}', config.economy.hintCostCoins).replace('{unlockCost}', config.economy.unlockLevelCoins);
 }
 function showTip(trigger, anchors, L, mapLevel, tries = 0) {
   if (activeTip || !config.tutorial) return;
