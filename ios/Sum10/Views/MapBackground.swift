@@ -13,15 +13,14 @@ struct MapBackground: View {
         // 10,000 points tall, and a single Canvas that size can go past the GPU's largest texture
         // (16,384 pixels on a 3x screen) and draw nothing.
         VStack(spacing: 0) {
-            ForEach(Array(chapters.indices), id: \.self) { ci in
+            // String keys: ScrollViewReader also sees ForEach ids, and Int ids 0, 1, 2... would answer
+            // scrollTo for a level number and jump the map to the wrong chapter.
+            ForEach(chapters.indices.map { "map-background-\($0)" }, id: \.self) { key in
+                let ci = Int(key.dropFirst("map-background-".count)) ?? 0
                 let rows = rowRange(ci)
                 if !rows.isEmpty {
                     chapterCanvas(ci)
                         .frame(height: CGFloat(rows.count) * rowHeight)
-                        // The map scrolls with ScrollViewReader.scrollTo(levelId). A plain Int id here
-                        // (0, 1, 2...) would also answer scrollTo(1) and jump to the Beach Bay chapter,
-                        // so the backgrounds get string ids that can never match a level.
-                        .id("map-background-\(ci)")
                 }
             }
         }

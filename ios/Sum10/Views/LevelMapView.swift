@@ -51,7 +51,7 @@ struct LevelMapView: View {
                                                 .offset(y: -6)
                                         }
                                     }
-                                    .id(id)
+                                    .id(MapRowID.level(id))
                             }
                         }
                     }
@@ -85,13 +85,13 @@ struct LevelMapView: View {
                 Task {
                     // Wait one layout pass so the rows exist before scrolling to the current level.
                     try? await Task.sleep(for: .milliseconds(50))
-                    proxy.scrollTo(current, anchor: .center)
+                    proxy.scrollTo(MapRowID.level(current), anchor: .center)
                     showMapTip()
                 }
             }
             .onChange(of: playing == nil) { _, closed in
                 if closed {
-                    withAnimation { proxy.scrollTo(player.highestUnlocked(in: config), anchor: .center) }
+                    withAnimation { proxy.scrollTo(MapRowID.level(player.highestUnlocked(in: config)), anchor: .center) }
                     showMapTip()
                 }
             }
@@ -396,4 +396,10 @@ extension Operation {
         case .product: return Color(red: 0.80, green: 0.30, blue: 0.10)
         }
     }
+}
+
+/// Scroll id of a level's row on the map. Its own type, so no other view's id (a plain Int from a
+/// ForEach, for example) can ever be mistaken for a level when the map scrolls.
+enum MapRowID: Hashable {
+    case level(Int)
 }
