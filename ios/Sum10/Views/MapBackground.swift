@@ -18,6 +18,10 @@ struct MapBackground: View {
                 if !rows.isEmpty {
                     chapterCanvas(ci)
                         .frame(height: CGFloat(rows.count) * rowHeight)
+                        // The map scrolls with ScrollViewReader.scrollTo(levelId). A plain Int id here
+                        // (0, 1, 2...) would also answer scrollTo(1) and jump to the Beach Bay chapter,
+                        // so the backgrounds get string ids that can never match a level.
+                        .id("map-background-\(ci)")
                 }
             }
         }
