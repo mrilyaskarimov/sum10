@@ -170,7 +170,7 @@ enum Operation: String, Codable, CaseIterable {
     var symbol: String {
         switch self {
         case .sum: return "+"
-        case .difference: return "-"
+        case .difference: return "−"   // real minus sign, same width as × and +
         case .product: return "×"
         }
     }

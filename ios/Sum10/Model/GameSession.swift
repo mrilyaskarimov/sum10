@@ -97,7 +97,9 @@ final class GameSession {
         let va = game.grid[a]?.value ?? 0, vb = game.grid[b]?.value ?? 0
         guard let result = game.tryMatch(a, b) else {
             let op = game.level.operation
-            feedback = .wrong("\(va) \(op.symbol) \(vb) = \(op.apply(va, vb)), not \(game.level.target)")
+            // For subtraction show the bigger number first, so it reads "7 − 4 = 3", never "4 − 7 = 3".
+            let (x, y) = op == .difference ? (max(va, vb), min(va, vb)) : (va, vb)
+            feedback = .wrong("\(x) \(op.symbol) \(y) = \(op.apply(x, y)), not \(game.level.target)")
             wrongIndex = b
             wrongTick += 1
             selected = b

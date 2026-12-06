@@ -762,12 +762,13 @@
     {
       "id": 51,
       "rows": 5,
-      "cols": 5,
+      "cols": 6,
       "target": 3,
       "goal": {
         "type": "matches",
-        "value": 12
+        "value": 25
       },
+      "timeLimitSec": 90,
       "operation": "difference"
     },
     {
@@ -812,7 +813,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 35,
+      "timeLimitSec": 30,
       "operation": "difference"
     },
     {
@@ -861,7 +862,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 40,
+      "timeLimitSec": 35,
       "operation": "difference",
       "maxTile": 12
     },
@@ -912,7 +913,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 40,
+      "timeLimitSec": 35,
       "minTile": 3
     },
     {
@@ -947,7 +948,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 45,
+      "timeLimitSec": 40,
       "minTile": 2
     },
     {
@@ -982,7 +983,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 55,
+      "timeLimitSec": 45,
       "minTile": 3
     },
     {
@@ -1001,13 +1002,14 @@
     },
     {
       "id": 71,
-      "rows": 5,
-      "cols": 5,
-      "target": 12,
+      "rows": 6,
+      "cols": 6,
+      "target": 24,
       "goal": {
         "type": "matches",
-        "value": 12
+        "value": 26
       },
+      "timeLimitSec": 90,
       "operation": "product",
       "minTile": 2
     },
@@ -1056,7 +1058,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 35,
+      "timeLimitSec": 30,
       "operation": "product",
       "minTile": 2
     },
@@ -1107,7 +1109,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 45,
+      "timeLimitSec": 40,
       "operation": "product",
       "minTile": 2
     },
@@ -1159,7 +1161,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 45,
+      "timeLimitSec": 40,
       "operation": "product",
       "minTile": 2
     },
@@ -1184,7 +1186,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 60,
+      "timeLimitSec": 50,
       "minTile": 3
     },
     {
@@ -1233,7 +1235,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 60,
+      "timeLimitSec": 50,
       "operation": "product",
       "minTile": 2
     },
@@ -1285,7 +1287,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 60,
+      "timeLimitSec": 50,
       "minTile": 2
     },
     {
@@ -1309,7 +1311,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 60,
+      "timeLimitSec": 50,
       "operation": "product",
       "minTile": 2
     },
@@ -1333,7 +1335,7 @@
       "goal": {
         "type": "clear"
       },
-      "timeLimitSec": 60,
+      "timeLimitSec": 50,
       "operation": "difference",
       "maxTile": 25
     },
@@ -1368,9 +1370,10 @@
       "cols": 8,
       "target": 30,
       "goal": {
-        "type": "clear"
+        "type": "score",
+        "value": 250
       },
-      "timeLimitSec": 60,
+      "timeLimitSec": 120,
       "minTile": 2,
       "rewardCoins": 50,
       "milestone": true

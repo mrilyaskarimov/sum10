@@ -144,7 +144,7 @@ const T = [
 
   // ----- v1.1: levels 51-100, harder, with new rules -----
   // Chapter 6, Frosty Peaks: SUBTRACT. Two neighbours whose difference is the target.
-  [5, 5, 3,  'matches', 12,   null, null, { operation: 'difference' }],
+  [5, 6, 3,  'matches', null, 90,   null, { operation: 'difference' }],
   [5, 6, 3,  'clear',   null, null, null, { operation: 'difference' }],
   [5, 5, 4,  'score',   null, null, 18,   { operation: 'difference' }],
   [6, 6, 4,  'matches', null, 90,   null, { operation: 'difference' }],
@@ -166,7 +166,7 @@ const T = [
   [7, 8, 20, 'clear',   null, 'auto', null, { minTile: 3 }],
   [7, 8, 20, 'score',   null, 120,  null, { minTile: 2, rewardCoins: 20, milestone: true }],
   // Chapter 8, Jungle Falls: MULTIPLY. No 1s, so "1 x target" never helps.
-  [5, 5, 12, 'matches', 12,   null, null, { operation: 'product', minTile: 2 }],
+  [6, 6, 24, 'matches', 26,   90,   null, { operation: 'product', minTile: 2 }],  // intro: fixed, gentler goal
   [5, 6, 12, 'clear',   null, null, null, { operation: 'product', minTile: 2 }],
   [6, 6, 18, 'score',   null, null, 18,   { operation: 'product', minTile: 2 }],
   [6, 6, 18, 'matches', null, 90,   null, { operation: 'product', minTile: 2 }],
@@ -187,7 +187,7 @@ const T = [
   [8, 8, 24, 'matches', null, 60,   null, { minTile: 2 }],
   [8, 8, 72, 'clear',   null, 'auto', null, { operation: 'product', minTile: 2 }],
   [8, 8, 25, 'score',   null, 120,  null, { minTile: 3, rewardCoins: 25, milestone: true }],
-  // Chapter 10, Rainbow Castle: the hardest mix. Level 100 is the final challenge.
+  // Chapter 10, Rainbow Castle: the hardest mix. Level 100 is the final challenge: a big score on the clock.
   [8, 8, 11, 'matches', null, 60,   null, { operation: 'difference', maxTile: 20 }],
   [8, 8, 48, 'score',   null, 90,   null, { operation: 'product', minTile: 2 }],
   [8, 8, 26, 'clear',   null, 'auto', null, { minTile: 2 }],
@@ -197,7 +197,7 @@ const T = [
   [8, 8, 13, 'clear',   null, 'auto', null, { operation: 'difference', maxTile: 25 }],
   [8, 8, 84, 'score',   null, null, 24,   { operation: 'product', minTile: 2 }],
   [8, 8, 28, 'score',   null, 90,   null, { minTile: 2 }],
-  [8, 8, 30, 'clear',   null, 'auto', null, { minTile: 2, rewardCoins: 50, milestone: true }],
+  [8, 8, 30, 'score',   null, 120,  null, { minTile: 2, rewardCoins: 50, milestone: true }],
 ];
 
 // ---------- Simulated player ----------
@@ -287,10 +287,10 @@ for (const lvl of levels) {
     }
     if (needsTime) {
       const t = percentile(results, 1 - failRate(lvl.id));
-      // Levels 1-50 get 15% slack, rounded up to 10s. Harder levels get 5% slack, rounded to 5s.
-      // Floor for harder levels: at least 1.8s per pair, so a real person always has time to tap.
-      const floor = 1.8 * (lvl.rows * lvl.cols) / 2;
-      lvl.timeLimitSec = lvl.id <= 50 ? Math.ceil(t * 1.15 / 10) * 10 : Math.ceil(Math.max(t * 1.05, floor) / 5) * 5;
+      // Levels 1-50 get 15% slack, rounded up to 10s. Harder levels get no slack, rounded up to 5s.
+      // Floor for harder levels: at least 1.5s per pair, so a real person always has time to tap.
+      const floor = 1.5 * (lvl.rows * lvl.cols) / 2;
+      lvl.timeLimitSec = lvl.id <= 50 ? Math.ceil(t * 1.15 / 10) * 10 : Math.ceil(Math.max(t, floor) / 5) * 5;
     } else {
       const v = percentile(results, failRate(lvl.id));
       const step = lvl.goal.type === 'score' ? (v >= 1000 ? 50 : 10) : (v >= 20 ? 5 : 1);

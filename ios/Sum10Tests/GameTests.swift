@@ -190,7 +190,7 @@ final class GameTests: XCTestCase {
         let l71 = try ResolvedLevel(config: config, levelId: 71)
         let multiply = try XCTUnwrap(TipEngine.next(.levelStart, config: config, player: store, level: l71))
         XCTAssertEqual(multiply.id, "op-product")
-        XCTAssertTrue(TipEngine.text(multiply, config: config, level: l71).hasSuffix("like 3 and 4."))
+        XCTAssertTrue(TipEngine.text(multiply, config: config, level: l71).hasSuffix("like 4 and 6."))
         // A plain sum level never shows them.
         let l61 = try ResolvedLevel(config: config, levelId: 61)
         XCTAssertNil(TipEngine.next(.levelStart, config: config, player: store, level: l61))

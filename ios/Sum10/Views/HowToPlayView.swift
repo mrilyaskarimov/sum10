@@ -25,8 +25,8 @@ struct HowToPlayView: View {
                     }
                     if config.levels.contains(where: { $0.operation != nil && $0.operation != .sum }) {
                         section("New rules in later levels") {
-                            row(badge: AnyView(LegendBadge(text: "− Make 3")), "Subtract: two neighbours that are 3 apart, like 7 and 4.")
-                            row(badge: AnyView(LegendBadge(text: "× Make 12")), "Multiply: two neighbours that multiply to 12, like 3 and 4.")
+                            row(badge: AnyView(LegendBadge(text: "3 apart", sign: .difference)), "Subtract: two neighbours that are 3 apart, like 7 and 4.")
+                            row(badge: AnyView(LegendBadge(text: "Make 12", sign: .product)), "Multiply: two neighbours that multiply to 12, like 3 and 4.")
                             Text("The sign at the top of each level always shows its rule.").font(.footnote).foregroundStyle(.secondary)
                         }
                     }
@@ -87,8 +87,14 @@ struct HowToPlayView: View {
 
 private struct LegendBadge: View {
     let text: String
+    var sign: Operation? = nil
     var body: some View {
-        Text(text).font(.system(size: 9, weight: .semibold)).foregroundStyle(Color(white: 0.25))
+        HStack(spacing: 2) {
+            if let sign {
+                Text(sign.symbol).font(.system(size: 10, weight: .black)).foregroundStyle(sign.badgeColor)
+            }
+            Text(text).font(.system(size: 9, weight: .semibold)).foregroundStyle(Color(white: 0.25))
+        }
             .padding(.horizontal, 5).padding(.vertical, 3)
             .background(.white, in: Capsule())
             .overlay(Capsule().stroke(Theme.line))

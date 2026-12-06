@@ -64,7 +64,14 @@ struct LevelMapView: View {
                         .frame(height: rowHeight * CGFloat(levelIds.count))
                 }
             }
-            .background((config.chapters.first.map { MapTheme($0.theme).top } ?? Theme.background).ignoresSafeArea())
+            .background {
+                // Above the map shows the first chapter's sky, below level 100 the last chapter's colour.
+                VStack(spacing: 0) {
+                    config.chapters.first.map { MapTheme($0.theme).top } ?? Theme.background
+                    config.chapters.last.map { MapTheme($0.theme).bottom } ?? Theme.background
+                }
+                .ignoresSafeArea()
+            }
             .safeAreaInset(edge: .top) { header }
             .safeAreaInset(edge: .bottom) {
                 if ads.showBannerOnMap {
@@ -334,11 +341,12 @@ private struct LevelBadge: View {
         HStack(spacing: 3) {
             if level.operation != .sum {
                 // Subtract and multiply levels get a coloured sign, so the new rule stands out on the map.
-                Text(level.operation.symbol == "-" ? "−" : level.operation.symbol)
+                Text(level.operation.symbol)
                     .font(.system(size: 11, weight: .black))
-                    .foregroundStyle(level.operation == .difference ? Color(red: 0.13, green: 0.45, blue: 0.85) : Color(red: 0.80, green: 0.30, blue: 0.10))
+                    .foregroundStyle(level.operation.badgeColor)
             }
-            Text("Make \(level.target)")
+            // "3 apart" reads more clearly than "Make 3" for subtraction.
+            Text(level.operation == .difference ? "\(level.target) apart" : "Make \(level.target)")
             Image(systemName: level.goal.type.systemImage)
             if level.timeLimitSec != nil { Image(systemName: "timer") }
             else if level.moveLimit != nil { Image(systemName: "number") }
@@ -375,6 +383,17 @@ extension GoalType {
         case .clear: return "square.dashed"
         case .matches: return "arrow.left.arrow.right"
         case .score: return "star"
+        }
+    }
+}
+
+extension Operation {
+    /// Colour of the sign on map badges and in How to play.
+    var badgeColor: Color {
+        switch self {
+        case .sum: return Color(white: 0.25)
+        case .difference: return Color(red: 0.13, green: 0.45, blue: 0.85)
+        case .product: return Color(red: 0.80, green: 0.30, blue: 0.10)
         }
     }
 }
